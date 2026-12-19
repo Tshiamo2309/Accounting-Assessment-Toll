@@ -5,262 +5,423 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#176b45">
-
 <title>PowerPlay | Accounting Test Generator</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root {
-  --green: #176b45;
-  --deep: #123b2b;
-  --light: #f3f5f4;
-  --grey: #d0d0d0;
-  --white: #ffffff;
-  --text: #202820;
-  --muted: #707a73;
+  --green:#176b45;
+  --deep:#123b2b;
+  --light:#f3f5f4;
+  --grey:#d0d0d0;
+  --white:#ffffff;
+  --text:#202820;
+  --muted:#707a73;
 }
 
 * {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
 }
 
 body {
-  font-family: Arial, sans-serif;
-  background: var(--light);
-  color: var(--text);
+  font-family:Arial,sans-serif;
+  background:var(--light);
+  color:var(--text);
+}
+
+/* LOGIN */
+
+#loginScreen {
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:var(--light);
+}
+
+.login-card {
+  width:100%;
+  max-width:410px;
+  background:white;
+  padding:32px 25px;
+  border-radius:13px;
+  border:1px solid #e1e5e2;
+  box-shadow:0 8px 30px rgba(0,0,0,.06);
+}
+
+.login-brand {
+  text-align:center;
+  font-size:27px;
+  font-weight:bold;
+  letter-spacing:1px;
+  color:var(--deep);
+}
+
+.login-brand span {
+  color:var(--green);
+}
+
+.login-subtitle {
+  text-align:center;
+  font-size:11px;
+  color:var(--muted);
+  margin-top:6px;
+  margin-bottom:28px;
+}
+
+.login-card h2 {
+  font-size:20px;
+  margin-bottom:8px;
+}
+
+.login-description {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.5;
+  margin-bottom:22px;
+}
+
+.login-card label {
+  display:block;
+  font-size:13px;
+  font-weight:bold;
+  margin-bottom:7px;
+}
+
+.login-card input {
+  width:100%;
+  padding:13px;
+  border:1px solid var(--grey);
+  border-radius:7px;
+  margin-bottom:17px;
+  font-size:14px;
+  outline:none;
+}
+
+.login-card input:focus {
+  border-color:var(--green);
+}
+
+.primary-button {
+  width:100%;
+  padding:14px;
+  border:0;
+  border-radius:7px;
+  background:var(--green);
+  color:white;
+  font-size:14px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.primary-button:disabled {
+  opacity:.6;
+  cursor:wait;
+}
+
+.login-message {
+  display:none;
+  padding:11px;
+  border-radius:6px;
+  margin-bottom:15px;
+  font-size:13px;
+  line-height:1.5;
+}
+
+.login-message.error {
+  display:block;
+  background:#fff0f0;
+  color:#a12b2b;
+}
+
+.login-message.info {
+  display:block;
+  background:#edf5ef;
+  color:var(--deep);
+}
+
+.login-footer {
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  margin-top:25px;
+}
+
+/* APPLICATION */
+
+#appScreen {
+  display:none;
 }
 
 header {
-  background: var(--deep);
-  color: white;
-  padding: 20px;
+  background:var(--deep);
+  color:white;
+  padding:17px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
 }
 
 .brand {
-  font-size: 23px;
-  font-weight: bold;
-  letter-spacing: 1px;
+  font-size:23px;
+  font-weight:bold;
+  letter-spacing:1px;
 }
 
 .brand span {
-  color: #83c9a3;
+  color:#83c9a3;
 }
 
 header p {
-  font-size: 12px;
-  margin-top: 5px;
-  color: #d5e5dc;
+  font-size:12px;
+  margin-top:5px;
+  color:#d5e5dc;
+}
+
+.header-right {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+#adminEmail {
+  font-size:12px;
+  color:#d5e5dc;
+}
+
+.logout-button {
+  border:1px solid #83c9a3;
+  color:white;
+  background:transparent;
+  padding:9px 13px;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:12px;
 }
 
 .layout {
-  display: flex;
-  min-height: calc(100vh - 75px);
+  display:flex;
+  min-height:calc(100vh - 75px);
 }
 
 .sidebar {
-  width: 230px;
-  background: white;
-  padding: 20px 12px;
-  border-right: 1px solid var(--grey);
+  width:230px;
+  background:white;
+  padding:20px 12px;
+  border-right:1px solid var(--grey);
 }
 
 .sidebar h4 {
-  color: var(--muted);
-  font-size: 11px;
-  margin: 10px 10px 15px;
-  text-transform: uppercase;
+  color:var(--muted);
+  font-size:11px;
+  margin:10px 10px 15px;
+  text-transform:uppercase;
 }
 
 .nav-button {
-  width: 100%;
-  display: block;
-  border: none;
-  background: transparent;
-  padding: 13px 12px;
-  text-align: left;
-  font-size: 14px;
-  border-radius: 7px;
-  margin-bottom: 5px;
-  color: var(--text);
-  cursor: pointer;
+  width:100%;
+  display:block;
+  border:none;
+  background:transparent;
+  padding:13px 12px;
+  text-align:left;
+  font-size:14px;
+  border-radius:7px;
+  margin-bottom:5px;
+  color:var(--text);
+  cursor:pointer;
 }
 
 .nav-button:hover,
 .nav-button.active {
-  background: #e5f1e9;
-  color: var(--green);
-  font-weight: bold;
+  background:#e5f1e9;
+  color:var(--green);
+  font-weight:bold;
 }
 
 main {
-  flex: 1;
-  padding: 28px;
-  min-width: 0;
+  flex:1;
+  padding:28px;
+  min-width:0;
 }
 
 .page-title {
-  font-size: 25px;
-  margin-bottom: 8px;
+  font-size:25px;
+  margin-bottom:8px;
 }
 
 .subtitle {
-  color: var(--muted);
-  font-size: 14px;
-  margin-bottom: 25px;
+  color:var(--muted);
+  font-size:14px;
+  margin-bottom:25px;
 }
 
 .welcome {
-  background: var(--green);
-  color: white;
-  border-radius: 12px;
-  padding: 25px;
-  margin-bottom: 22px;
+  background:var(--green);
+  color:white;
+  border-radius:12px;
+  padding:25px;
+  margin-bottom:22px;
 }
 
 .welcome h2 {
-  margin-bottom: 9px;
-  font-size: 21px;
+  margin-bottom:9px;
+  font-size:21px;
 }
 
 .welcome p {
-  font-size: 14px;
-  line-height: 1.6;
-  color: #e3f0e8;
+  font-size:14px;
+  line-height:1.6;
+  color:#e3f0e8;
 }
 
 .stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 15px;
-  margin-bottom: 25px;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+  margin-bottom:25px;
 }
 
 .stat-card,
 .panel {
-  background: white;
-  border: 1px solid #e1e5e2;
-  border-radius: 10px;
-  padding: 20px;
+  background:white;
+  border:1px solid #e1e5e2;
+  border-radius:10px;
+  padding:20px;
 }
 
 .stat-card small {
-  color: var(--muted);
-  font-size: 12px;
+  color:var(--muted);
+  font-size:12px;
 }
 
 .stat-card h2 {
-  color: var(--green);
-  margin-top: 12px;
-  font-size: 27px;
+  color:var(--green);
+  margin-top:12px;
+  font-size:27px;
 }
 
 .panel h3 {
-  margin-bottom: 12px;
-  font-size: 16px;
+  margin-bottom:12px;
+  font-size:16px;
 }
 
 .panel p {
-  font-size: 13px;
-  color: var(--muted);
-  line-height: 1.6;
+  font-size:13px;
+  color:var(--muted);
+  line-height:1.6;
 }
 
 .quick-actions {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  margin-top: 15px;
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+  margin-top:15px;
 }
 
 .action {
-  border: 1px solid #dce5df;
-  background: #f8fbf9;
-  padding: 16px;
-  border-radius: 8px;
-  text-align: left;
-  cursor: pointer;
+  border:1px solid #dce5df;
+  background:#f8fbf9;
+  padding:16px;
+  border-radius:8px;
+  text-align:left;
+  cursor:pointer;
 }
 
 .action strong {
-  display: block;
-  color: var(--green);
-  margin-bottom: 6px;
+  display:block;
+  color:var(--green);
+  margin-bottom:6px;
 }
 
 .action small {
-  color: var(--muted);
+  color:var(--muted);
 }
 
 .page {
-  display: none;
+  display:none;
 }
 
 .page.active {
-  display: block;
+  display:block;
 }
 
 .coming {
-  background: white;
-  padding: 25px;
-  border-radius: 10px;
-  border: 1px solid #e1e5e2;
+  background:white;
+  padding:25px;
+  border-radius:10px;
+  border:1px solid #e1e5e2;
 }
 
 .coming h3 {
-  color: var(--green);
-  margin-bottom: 10px;
+  color:var(--green);
+  margin-bottom:10px;
 }
 
 .coming p {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.6;
 }
 
 footer {
-  margin-top: 30px;
-  color: var(--muted);
-  font-size: 11px;
-  text-align: center;
+  margin-top:30px;
+  color:var(--muted);
+  font-size:11px;
+  text-align:center;
 }
 
-@media(max-width: 700px) {
+@media(max-width:700px) {
+  header {
+    align-items:flex-start;
+    flex-wrap:wrap;
+  }
+
+  .header-right {
+    width:100%;
+    justify-content:space-between;
+  }
+
   .layout {
-    display: block;
+    display:block;
   }
 
   .sidebar {
-    width: 100%;
-    display: flex;
-    overflow-x: auto;
-    padding: 8px;
-    border-right: none;
-    border-bottom: 1px solid var(--grey);
+    width:100%;
+    display:flex;
+    overflow-x:auto;
+    padding:8px;
+    border-right:none;
+    border-bottom:1px solid var(--grey);
   }
 
   .sidebar h4 {
-    display: none;
+    display:none;
   }
 
   .nav-button {
-    min-width: max-content;
-    width: auto;
-    margin: 0 3px;
-    font-size: 12px;
-    padding: 12px;
+    min-width:max-content;
+    width:auto;
+    margin:0 3px;
+    font-size:12px;
+    padding:12px;
   }
 
   main {
-    padding: 17px;
+    padding:17px;
   }
 
   .stats {
-    grid-template-columns: 1fr;
+    grid-template-columns:1fr;
   }
 
   .quick-actions {
-    grid-template-columns: 1fr;
+    grid-template-columns:1fr;
   }
 }
 </style>
@@ -268,9 +429,66 @@ footer {
 
 <body>
 
+<!-- ADMIN LOGIN -->
+<div id="loginScreen">
+  <div class="login-card">
+
+    <div class="login-brand">POWER<span>PLAY</span></div>
+    <p class="login-subtitle">ACCOUNTING TEST GENERATOR</p>
+
+    <h2>Administrator Login</h2>
+    <p class="login-description">
+      Sign in using your authorised administrator account.
+    </p>
+
+    <div id="loginMessage" class="login-message"></div>
+
+    <form id="loginForm">
+      <label for="email">Email address</label>
+      <input
+        type="email"
+        id="email"
+        placeholder="Enter your email"
+        autocomplete="username"
+        required
+      >
+
+      <label for="password">Password</label>
+      <input
+        type="password"
+        id="password"
+        placeholder="Enter your password"
+        autocomplete="current-password"
+        required
+      >
+
+      <button type="submit" id="loginButton" class="primary-button">
+        Sign In
+      </button>
+    </form>
+
+    <div class="login-footer">
+      POWERPLAY ADMINISTRATION SYSTEM
+    </div>
+
+  </div>
+</div>
+
+<!-- MAIN APPLICATION -->
+<div id="appScreen">
+
 <header>
-  <div class="brand">POWER<span>PLAY</span></div>
-  <p>ACCOUNTING TEST GENERATOR</p>
+  <div>
+    <div class="brand">POWER<span>PLAY</span></div>
+    <p>ACCOUNTING TEST GENERATOR</p>
+  </div>
+
+  <div class="header-right">
+    <span id="adminEmail"></span>
+    <button class="logout-button" onclick="logout()">
+      Sign Out
+    </button>
+  </div>
 </header>
 
 <div class="layout">
@@ -429,9 +647,8 @@ footer {
       <div class="coming">
         <h3>Administrator Settings</h3>
         <p>
-          This system will be restricted to authorised administrators.
-          Secure sign-in and access controls will be connected
-          through Supabase.
+          This system is restricted to authorised administrators.
+          Your access is verified through Supabase.
         </p>
       </div>
     </section>
@@ -442,35 +659,186 @@ footer {
 
   </main>
 </div>
+</div>
 
 <script>
+// SUPABASE CONNECTION
+const SUPABASE_URL = "https://obduxndcecewtpptfcsb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_VWHIkaCCajeZSIsSJTXj8Q_66HksQQe";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+// ELEMENTS
+const loginScreen = document.getElementById("loginScreen");
+const appScreen = document.getElementById("appScreen");
+const loginForm = document.getElementById("loginForm");
+const loginButton = document.getElementById("loginButton");
+const loginMessage = document.getElementById("loginMessage");
+
+// DISPLAY LOGIN MESSAGE
+function showLoginMessage(message, type = "error") {
+  loginMessage.textContent = message;
+  loginMessage.className = "login-message " + type;
+}
+
+// SHOW LOGIN
+function showLogin() {
+  appScreen.style.display = "none";
+  loginScreen.style.display = "flex";
+  document.getElementById("password").value = "";
+}
+
+// VERIFY ADMINISTRATOR ACCESS
+async function verifyAdministrator(user) {
+  if (!user) {
+    showLogin();
+    return false;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Administrator verification error:", error);
+    await supabaseClient.auth.signOut();
+    showLogin();
+    showLoginMessage(
+      "Unable to verify administrator access. Please try again."
+    );
+    return false;
+  }
+
+  if (!data) {
+    await supabaseClient.auth.signOut();
+    showLogin();
+    showLoginMessage(
+      "Access denied. This account is not registered as an administrator."
+    );
+    return false;
+  }
+
+  // ACCESS APPROVED
+  loginScreen.style.display = "none";
+  appScreen.style.display = "block";
+
+  document.getElementById("adminEmail").textContent = user.email || "Administrator";
+
+  return true;
+}
+
+// LOGIN
+loginForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  loginButton.disabled = true;
+  loginButton.textContent = "Signing in...";
+  loginMessage.className = "login-message";
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+    if (error) {
+      showLoginMessage(error.message);
+      return;
+    }
+
+    const authorised = await verifyAdministrator(data.user);
+
+    if (authorised) {
+      loginMessage.className = "login-message";
+      loginForm.reset();
+    }
+
+  } catch (error) {
+    console.error(error);
+    showLoginMessage("An unexpected error occurred. Please try again.");
+  } finally {
+    loginButton.disabled = false;
+    loginButton.textContent = "Sign In";
+  }
+});
+
+// LOGOUT
+async function logout() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert("Sign out failed: " + error.message);
+    return;
+  }
+
+  showLogin();
+}
+
+// RESTORE EXISTING SESSION
+async function initialiseApp() {
+  loginScreen.style.display = "flex";
+  appScreen.style.display = "none";
+
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error) {
+    showLoginMessage("Unable to check your session. Please sign in again.");
+    return;
+  }
+
+  if (data.session) {
+    await verifyAdministrator(data.session.user);
+  } else {
+    showLogin();
+  }
+}
+
+// HANDLE SESSION EXPIRY / SIGN OUT
+supabaseClient.auth.onAuthStateChange((event) => {
+  if (event === "SIGNED_OUT") {
+    showLogin();
+  }
+});
+
+// NAVIGATION
 function showPage(pageId, button) {
-  document.querySelectorAll('.page').forEach(page => {
-    page.classList.remove('active');
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
   });
 
-  document.querySelectorAll('.nav-button').forEach(item => {
-    item.classList.remove('active');
+  document.querySelectorAll(".nav-button").forEach(item => {
+    item.classList.remove("active");
   });
 
-  document.getElementById(pageId).classList.add('active');
+  document.getElementById(pageId).classList.add("active");
 
   if (button) {
-    button.classList.add('active');
+    button.classList.add("active");
   }
 }
 
 function showPageById(pageId) {
-  const buttons = document.querySelectorAll('.nav-button');
+  const buttons = document.querySelectorAll(".nav-button");
 
   buttons.forEach(button => {
-    const page = button.getAttribute('onclick');
+    const page = button.getAttribute("onclick");
 
     if (page && page.includes("'" + pageId + "'")) {
       showPage(pageId, button);
     }
   });
 }
+
+// START
+initialiseApp();
 </script>
 
 </body>
