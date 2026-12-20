@@ -644,26 +644,31 @@ $("saveCellsButton").addEventListener("click",()=>{
 
 /* 9. MARKING ALLOCATION APPROVAL */
 
+/*
+ Each CALC_STEP rule is worth 2 marks.
+ Three CALC_STEP rules therefore allocate 6 marks.
+*/
+
 const MARKING_ALLOCATIONS=[
  {
   code:"DCS006",
-  name:"Calculate credit sales",
+  name:"Calculate credit sales using cash sales percentage",
   id:"f5734835-da77-40e6-bf68-3f547c3f44b2",
-  rules:["CALC_STEP"],
+  rules:["CALC_STEP","CALC_STEP","CALC_STEP"],
   marks:6
  },
  {
   code:"DCS014",
   name:"Calculate current-month collections",
   id:"3acd9c72-9831-4f70-95db-4fa190bbfabf",
-  rules:["CALC_STEP"],
+  rules:["CALC_STEP","CALC_STEP","CALC_STEP"],
   marks:6
  },
  {
   code:"DCS017",
   name:"Calculate following-month collections",
   id:"b748e60e-b408-4cf8-8d17-4e2ca8260440",
-  rules:["CALC_STEP"],
+  rules:["CALC_STEP","CALC_STEP","CALC_STEP"],
   marks:6
  },
  {
@@ -733,9 +738,13 @@ async function checkMarkingAllocations(){
   if(!sessionData.session) throw new Error("Your administrator session has expired. Please sign in again.");
 
   for(const allocation of MARKING_ALLOCATIONS){
+
+   /* Send a fresh copy of the complete rule array. */
+   const submittedRules=[...allocation.rules];
+
    const {data,error}=await db.rpc("test_dcs_propose_marking_allocation",{
     p_activity_component_id:allocation.id,
-    p_rule_codes:allocation.rules
+    p_rule_codes:submittedRules
    });
 
    if(error){
@@ -747,16 +756,37 @@ async function checkMarkingAllocations(){
    if(!rpcIsValid(data)){
     results.push({code:allocation.code,status:"Validation failed"});
     renderMarkingAllocations(results);
-    throw new Error(allocation.code+" did not pass validation. "+JSON.stringify(data));
+    throw new Error(
+     allocation.code+" did not pass validation. "+
+     JSON.stringify(data)
+    );
    }
 
    const proposed=Number(data.proposed_marks);
    const selected=Number(data.selected_marks);
+   const calculationCount=Number(data.calculation_count);
 
    if(proposed!==allocation.marks||selected!==allocation.marks){
     results.push({code:allocation.code,status:"Mark mismatch"});
     renderMarkingAllocations(results);
-    throw new Error(allocation.code+" has an unexpected mark allocation. Expected "+allocation.marks+", proposed "+proposed+", selected "+selected+".");
+    throw new Error(
+     allocation.code+" has an unexpected mark allocation. "+
+     "Expected "+allocation.marks+
+     ", proposed "+proposed+
+     ", selected "+selected+"."
+    );
+   }
+
+   if(
+    allocation.rules.length===3 &&
+    calculationCount!==3
+   ){
+    results.push({code:allocation.code,status:"Calculation count mismatch"});
+    renderMarkingAllocations(results);
+    throw new Error(
+     allocation.code+" must contain three separate calculation allocations. "+
+     "The database returned "+calculationCount+"."
+    );
    }
 
    results.push({code:allocation.code,status:"Valid"});
@@ -765,12 +795,22 @@ async function checkMarkingAllocations(){
 
   markingAllocationsChecked=true;
   approveButton.disabled=false;
-  showMessage("markingApprovalMessage","All five marking allocations passed validation. The total is 20/20 marks. You can now approve the allocations.","info");
+
+  showMessage(
+   "markingApprovalMessage",
+   "All five marking allocations passed validation. "+
+   "The total is 20/20 marks. You can now approve the allocations.",
+   "info"
+  );
 
  }catch(err){
   markingAllocationsChecked=false;
   approveButton.disabled=true;
-  showMessage("markingApprovalMessage","Allocation check failed: "+(err.message||String(err)),"error");
+  showMessage(
+   "markingApprovalMessage",
+   "Allocation check failed: "+(err.message||String(err)),
+   "error"
+  );
  }finally{
   setBusy(button,false);
  }
@@ -821,7 +861,7 @@ async function approveAllMarkingAllocations(){
 
    const {data,error}=await db.rpc("test_dcs_approve_marking_allocation",{
     p_activity_component_id:allocation.id,
-    p_rule_codes:allocation.rules,
+    p_rule_codes:[...allocation.rules],
     p_approved:true
    });
 
@@ -1207,3 +1247,4 @@ initialise();
 </script>
 </body>
 </html>
+ 
