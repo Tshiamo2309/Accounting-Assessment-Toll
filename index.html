@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -71,6 +72,8 @@ th{background:#f5f8f6}
 .blank-cell{background:#f1f3f2;min-width:85px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8f6;padding:12px;border-radius:7px;font-size:12px}
 .small{font-size:12px}
+.generation-card{border:1px solid var(--line);border-radius:9px;padding:14px;margin:12px 0;background:#fbfdfb}
+.generation-card h4{margin:0 0 7px;color:var(--deep)}
 @media(max-width:700px){
  .layout{display:block}
  aside{width:100%;display:flex;overflow-x:auto;padding:8px}
@@ -193,29 +196,51 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8f6;padding:12px;
      <div id="markingApprovalMessage" class="message"></div>
     </div>
 
-    <!-- NEW DOCUMENT GENERATION VALIDATION PANEL -->
     <div class="panel">
      <h3>Document Generation Validation</h3>
      <p class="muted small">
       Validate the selected assessment version before generating the learner
-      question paper and detailed marking guideline. This check runs through
-      your authenticated administrator session.
+      question paper and detailed marking guideline.
      </p>
-
      <div class="notice" id="documentValidationInfo">
       Selected assessment: Mark Validation Test<br>
       Selected version: Version 4<br>
       Version ID: 8015bf3c-ac6e-4db5-84be-28420a72cba8
      </div>
-
      <div class="actions">
       <button class="primary" id="validateDocumentsButton">
        Validate Document Generation
       </button>
      </div>
-
      <div id="documentValidationMessage" class="message"></div>
      <div id="documentValidationResult"></div>
+    </div>
+
+    <div class="panel">
+     <h3>Generate Assessment Documents</h3>
+     <p class="muted small">
+      Generate the two documents separately. Both documents will be linked to
+      the selected assessment version and stored in the Test Library.
+     </p>
+     <div class="generation-card">
+      <h4>1. Learner Question Paper</h4>
+      <p class="small muted">Creates the question paper with sales information, instructions and the blank collection schedule.</p>
+      <button class="primary" id="generateQuestionPaperButton" disabled>
+       Generate Question Paper
+      </button>
+      <div id="questionPaperGenerationMessage" class="message"></div>
+     </div>
+     <div class="generation-card">
+      <h4>2. Detailed Marking Guideline</h4>
+      <p class="small muted">Creates the worked calculations, transfer answers, schedule totals and marking allocations.</p>
+      <button class="primary" id="generateMarkingGuidelineButton" disabled>
+       Generate Detailed Marking Guideline
+      </button>
+      <div id="markingGuidelineGenerationMessage" class="message"></div>
+     </div>
+     <div id="generationStatus" class="notice">
+      Validate document generation before generating either document.
+     </div>
     </div>
    </section>
 
@@ -280,7 +305,6 @@ const db = window.supabase.createClient(
 const ACTIVITY_ID =
  "95b35a60-c676-434e-94cc-fda924ebf1b2";
 
-/* Existing Version 4 */
 const INITIAL_VERSION_ID =
  "8015bf3c-ac6e-4db5-84be-28420a72cba8";
 
@@ -291,6 +315,8 @@ let currentVersionId = INITIAL_VERSION_ID;
 let currentVersionNumber = INITIAL_VERSION_NUMBER;
 let latestPreview = null;
 let markingAllocationsChecked = false;
+let documentGenerationValidated = false;
+let generationInProgress = false;
 
 const $ = id => document.getElementById(id);
 
@@ -354,6 +380,26 @@ document.querySelectorAll(".nav-button").forEach(b=>{
  b.addEventListener("click",()=>showPage(b.dataset.page));
 });
 
+function formatFormula(formula){
+ return String(formula||"")
+  .replace(/\*/g," × ")
+  .replace(/\//g," ÷ ")
+  .replace(/\s+/g," ")
+  .trim();
+}
+
+function monthName(value){
+ return dateLabel(value);
+}
+
+function roundMoney(value){
+ return Math.round((Number(value)+Number.EPSILON)*100)/100;
+}
+
+function percentage(value){
+ return Number(value||0).toFixed(2).replace(/\.00$/,"")+"%";
+}
+
 
 /* 3. AUTHENTICATION AND ADMIN VERIFICATION */
 
@@ -363,11 +409,16 @@ function showLogin(){
  currentVersionNumber=INITIAL_VERSION_NUMBER;
  latestPreview=null;
  markingAllocationsChecked=false;
+ documentGenerationValidated=false;
+ generationInProgress=false;
+
  $("appScreen").style.display="none";
  $("loginScreen").style.display="flex";
  $("password").value="";
  $("settingsVersion").textContent=INITIAL_VERSION_ID;
  $("approveMarkingButton").disabled=true;
+ $("generateQuestionPaperButton").disabled=true;
+ $("generateMarkingGuidelineButton").disabled=true;
 }
 
 async function verifyAdmin(user){
@@ -406,6 +457,7 @@ async function verifyAdmin(user){
   <p>Approval status: Draft / Not approved</p>`;
 
  await loadApplicationData();
+ await refreshExistingDocumentStatus();
  return true;
 }
 
@@ -607,7 +659,10 @@ async function createVersion(){
 
   currentVersionId=data.version_id;
   currentVersionNumber=data.version_number;
+  documentGenerationValidated=false;
   $("settingsVersion").textContent=currentVersionId;
+  $("generateQuestionPaperButton").disabled=true;
+  $("generateMarkingGuidelineButton").disabled=true;
 
   $("versionInfo").innerHTML=`
    <strong>Draft version created successfully.</strong>
@@ -930,100 +985,65 @@ renderMarkingAllocations();
 
 /* 10. DOCUMENT GENERATION VALIDATION */
 
-/*
- This calls the existing protected database function.
- It must be called from an authenticated administrator session.
- Do not run this protected function from the Supabase SQL Editor.
-*/
+function updateGenerationButtons(){
+ const enabled=documentGenerationValidated&&!generationInProgress;
+ $("generateQuestionPaperButton").disabled=!enabled;
+ $("generateMarkingGuidelineButton").disabled=!enabled;
+}
 
 async function validateDocumentGeneration(){
  const button=$("validateDocumentsButton");
 
  if(!currentUser){
-  showMessage(
-   "documentValidationMessage",
-   "You must be signed in as an administrator before running this validation.",
-   "error"
-  );
+  showMessage("documentValidationMessage","You must be signed in as an administrator before running this validation.","error");
   return;
  }
 
  if(!currentVersionId){
-  showMessage(
-   "documentValidationMessage",
-   "No assessment version is selected. Select or create a draft version first.",
-   "warning"
-  );
+  showMessage("documentValidationMessage","No assessment version is selected.","warning");
   return;
  }
 
- if(!confirm(
-  "Validate document generation for this assessment?\n\n"+
-  "Assessment ID: "+ACTIVITY_ID+"\n"+
-  "Version: "+currentVersionNumber+"\n\n"+
-  "This will check whether the selected draft version is ready for document generation. It will not generate documents."
- )) return;
-
  setBusy(button,true,"Validating document generation…");
  clearMessage("documentValidationMessage");
+ documentGenerationValidated=false;
+ updateGenerationButtons();
+
  $("documentValidationResult").innerHTML=
   '<div class="notice">Checking administrator session and validating the selected version…</div>';
 
  try{
   const {data:sessionData,error:sessionError}=await db.auth.getSession();
-
   if(sessionError) throw sessionError;
 
-  if(!sessionData.session){
-   throw new Error("Your administrator session has expired. Please sign in again.");
-  }
-
+  if(!sessionData.session) throw new Error("Your administrator session has expired.");
   if(sessionData.session.user.id!==currentUser.id){
-   throw new Error("The active session does not match the verified administrator account. Please sign in again.");
+   throw new Error("The active session does not match the verified administrator account.");
   }
 
-  const {data,error}=await db.rpc(
-   "test_dcs_validate_document_generation",
-   {
-    p_activity_id:ACTIVITY_ID,
-    p_version_id:currentVersionId
-   }
-  );
+  const {data,error}=await db.rpc("test_dcs_validate_document_generation",{
+   p_activity_id:ACTIVITY_ID,
+   p_version_id:currentVersionId
+  });
 
   if(error) throw error;
-
-  if(data===null||data===undefined){
-   throw new Error("The database returned an empty validation response.");
-  }
+  if(!data) throw new Error("The database returned an empty validation response.");
 
   const passed=
    data.success===true||
    data.valid===true||
    data.ready_to_generate===true;
 
-  const failed=
-   data.success===false||
-   data.valid===false||
-   data.ready_to_generate===false;
-
   if(passed){
-   showMessage(
-    "documentValidationMessage",
-    "Document generation validation passed. Review the database response below before proceeding.",
-    "info"
-   );
-  }else if(failed){
-   showMessage(
-    "documentValidationMessage",
-    "Document generation validation returned a failure or outstanding requirements. Review the database response below.",
-    "warning"
-   );
+   documentGenerationValidated=true;
+   showMessage("documentValidationMessage",
+    "Document generation validation passed. You may now generate either document.",
+    "info");
   }else{
-   showMessage(
-    "documentValidationMessage",
-    "The validation function completed. Its response does not contain a recognised pass/fail field, so inspect the full result below.",
-    "warning"
-   );
+   documentGenerationValidated=false;
+   showMessage("documentValidationMessage",
+    "Validation did not confirm that this version is ready. Review the response below.",
+    "warning");
   }
 
   $("documentValidationResult").innerHTML=`
@@ -1035,30 +1055,691 @@ async function validateDocumentGeneration(){
     <pre>${escapeHtml(JSON.stringify(data,null,2))}</pre>
    </div>`;
 
- }catch(err){
-  showMessage(
-   "documentValidationMessage",
-   "Document generation validation failed: "+(err.message||String(err)),
-   "error"
-  );
+  updateGenerationButtons();
 
-  $("documentValidationResult").innerHTML=`
-   <div class="doc-section">
-    <strong>Validation could not be completed.</strong>
-    <p class="small">No document generation was attempted.</p>
-   </div>`;
+ }catch(err){
+  documentGenerationValidated=false;
+  updateGenerationButtons();
+  showMessage("documentValidationMessage",
+   "Document generation validation failed: "+(err.message||String(err)),
+   "error");
+  $("documentValidationResult").innerHTML="";
  }finally{
   setBusy(button,false);
  }
 }
 
-$("validateDocumentsButton").addEventListener(
- "click",
- validateDocumentGeneration
-);
+$("validateDocumentsButton").addEventListener("click",validateDocumentGeneration);
 
 
-/* 11. TEST LIBRARY */
+/* 11. DOCUMENT GENERATION DATA AND CALCULATIONS */
+
+/*
+ Version 4 is read through the protected generation RPC.
+ The schedule-cell amounts are the authoritative saved answers.
+*/
+
+function buildGenerationData(raw){
+ const monthlyInputs=raw?.monthly_inputs||[];
+ const cells=raw?.schedule_cells||[];
+ const steps=raw?.calculation_steps||[];
+
+ if(monthlyInputs.length!==3){
+  throw new Error("Expected three monthly input records. Found "+monthlyInputs.length+".");
+ }
+
+ if(cells.length!==12){
+  throw new Error("Expected 12 saved schedule cells. Found "+cells.length+".");
+ }
+
+ const months=monthlyInputs.map(m=>({
+  date:m.month_date,
+  month:monthName(m.month_date),
+  total_sales:Number(m.total_sales),
+  cash_sales_percentage:Number(m.cash_sales_percentage),
+  credit_sales_percentage:Number(m.credit_sales_percentage),
+  cash_sales:roundMoney(Number(m.total_sales)*Number(m.cash_sales_percentage)/100),
+  credit_sales:roundMoney(Number(m.total_sales)*Number(m.credit_sales_percentage)/100)
+ }));
+
+ const monthDates=[
+  "2025-06-01","2025-07-01","2025-08-01",
+  "2025-09-01","2025-10-01","2025-11-01"
+ ];
+
+ const monthLabels=monthDates.map(monthName);
+
+ const rows=months.map(m=>{
+  const rowCells=cells.filter(c=>c.source_month===m.date);
+  const collectionMap={};
+
+  rowCells.forEach(c=>{
+   if(c.cell_type==="write_off") return;
+   collectionMap[monthName(c.collection_month)]=Number(c.gross_collection);
+  });
+
+  const writeOffCell=rowCells.find(c=>c.cell_type==="write_off");
+
+  return {
+   source_month:m.month,
+   source_date:m.date,
+   credit_sales:m.credit_sales,
+   collections:collectionMap,
+   write_off:Number(writeOffCell?.expected_value||writeOffCell?.gross_collection||0),
+   cells:rowCells
+  };
+ });
+
+ const rowTotals=months.map(m=>{
+  const rowCells=cells.filter(c=>c.source_month===m.date);
+  return {
+   source_month:m.month,
+   gross_collection:roundMoney(rowCells.reduce((sum,c)=>sum+Number(c.gross_collection||0),0)),
+   discount:roundMoney(rowCells.reduce((sum,c)=>sum+Number(c.discount_amount||0),0)),
+   cash_received:roundMoney(rowCells.reduce((sum,c)=>sum+Number(c.cash_received||0),0))
+  };
+ });
+
+ const monthlyTotals=monthDates.map(date=>{
+  const monthCells=cells.filter(c=>c.collection_month===date);
+  return {
+   month:monthName(date),
+   gross_collection:roundMoney(monthCells.reduce((sum,c)=>sum+Number(c.gross_collection||0),0)),
+   discount:roundMoney(monthCells.reduce((sum,c)=>sum+Number(c.discount_amount||0),0)),
+   cash_received:roundMoney(monthCells.reduce((sum,c)=>sum+Number(c.cash_received||0),0))
+  };
+ });
+
+ const grandTotals={
+  gross_collections:roundMoney(cells.reduce((sum,c)=>sum+Number(c.gross_collection||0),0)),
+  settlement_discounts:roundMoney(cells.reduce((sum,c)=>sum+Number(c.discount_amount||0),0)),
+  cash_received:roundMoney(cells.reduce((sum,c)=>sum+Number(c.cash_received||0),0))
+ };
+
+ const totalWriteOffs=roundMoney(
+  cells.filter(c=>c.cell_type==="write_off")
+   .reduce((sum,c)=>sum+Number(c.expected_value||c.gross_collection||0),0)
+ );
+
+ const currentCalculations=[];
+ const followingCalculations=[];
+
+ months.forEach(m=>{
+  const currentCell=cells.find(c=>
+   c.source_month===m.date&&c.collection_percentage===45
+  );
+
+  const followingCell=cells.find(c=>
+   c.source_month===m.date&&c.collection_percentage===35
+  );
+
+  if(currentCell){
+   const gross=Number(currentCell.gross_collection);
+   const discount=Number(currentCell.discount_amount);
+   const cash=Number(currentCell.cash_received);
+
+   currentCalculations.push({
+    source_month:m.month,
+    collection_month:monthName(currentCell.collection_month),
+    credit_sales:m.credit_sales,
+    percentage:45,
+    gross_collection:gross,
+    discount:discount,
+    cash_received:cash,
+    formula:`${m.credit_sales.toFixed(2)} × 45 ÷ 100`,
+    discount_formula:`${gross.toFixed(2)} × 5 ÷ 100`,
+    final_formula:`${gross.toFixed(2)} − ${discount.toFixed(2)}`,
+    marks:2
+   });
+  }
+
+  if(followingCell){
+   followingCalculations.push({
+    source_month:m.month,
+    collection_month:monthName(followingCell.collection_month),
+    credit_sales:m.credit_sales,
+    percentage:35,
+    collection_amount:Number(followingCell.cash_received),
+    formula:`${m.credit_sales.toFixed(2)} × 35 ÷ 100`,
+    marks:2
+   });
+  }
+ });
+
+ const transferAnswers=months.map(m=>({
+  source_month:m.month,
+  credit_sales:m.credit_sales
+ }));
+
+ const calculations={
+  sales:months.map(m=>({
+   month:m.month,
+   total_sales:m.total_sales,
+   cash_sales_percentage:m.cash_sales_percentage,
+   credit_sales_percentage:m.credit_sales_percentage,
+   cash_sales:m.cash_sales,
+   credit_sales:m.credit_sales,
+   cash_formula:`${m.total_sales.toFixed(2)} × ${m.cash_sales_percentage} ÷ 100`,
+   credit_formula:`${m.total_sales.toFixed(2)} × ${m.credit_sales_percentage} ÷ 100`,
+   marks:2
+  })),
+  current:currentCalculations,
+  following:followingCalculations
+ };
+
+ return {
+  monthlyInputs:months,
+  cells,
+  steps,
+  months:monthLabels,
+  rows,
+  rowTotals,
+  monthlyTotals,
+  grandTotals,
+  totalWriteOffs,
+  transferAnswers,
+  calculations
+ };
+}
+
+
+/* 12. DOCUMENT CONTENT BUILDERS */
+
+function buildQuestionPaper(data){
+ return {
+  instructions:[
+   "Answer ALL questions.",
+   "Show all calculations.",
+   "All amounts are in South African rand (R).",
+   "Round off all calculations to TWO decimal places where necessary.",
+   "Use the information provided to complete the Debtors Collection Schedule.",
+   "The financial year ends on 31 August 2025."
+  ],
+  sales_information:{
+   months:data.monthlyInputs.map(m=>({
+    month:m.month,
+    total_sales:m.total_sales,
+    cash_sales_percentage:m.cash_sales_percentage,
+    credit_sales_percentage:m.credit_sales_percentage
+   })),
+   learner_calculations:[
+    "Calculate the cash sales for June, July and August 2025.",
+    "Calculate the credit sales for June, July and August 2025.",
+    "Transfer the credit sales figures to the Debtors Collection Schedule."
+   ]
+  },
+  collection_description:
+   "The business allows debtors to settle their accounts according to the following collection pattern:",
+  collection_rules:[
+   "45% of credit sales is collected in the month of sale. A 5% settlement discount is allowed on this collection.",
+   "35% of credit sales is collected in the month following the month of sale.",
+   "15% of credit sales is collected in the second month following the month of sale.",
+   "The remaining 5% is written off as irrecoverable in the third month following the month of sale."
+  ],
+  schedule_matrix:{
+   months:data.months,
+   rows:data.rows.map(r=>({
+    source_month:r.source_month,
+    collections:r.collections,
+    write_off:r.write_off
+   })),
+   learner_instructions:[
+    "Complete the missing credit sales and collection amounts.",
+    "Calculate the settlement discount and cash received.",
+    "Calculate the monthly totals and the grand totals.",
+    "The shaded or pre-entered amounts must be retained where supplied."
+   ]
+  },
+  target_marks:20
+ };
+}
+
+function buildMarkingGuideline(data){
+ const sales=data.calculations.sales;
+ const current=data.calculations.current;
+ const following=data.calculations.following;
+
+ const salesAnswers=[];
+ sales.forEach(x=>{
+  salesAnswers.push({
+   month:x.month,
+   formula:x.cash_formula,
+   answer:"Cash sales: "+money(x.cash_sales),
+   marks:1,
+   explanation:"Calculate total sales multiplied by the cash sales percentage."
+  });
+  salesAnswers.push({
+   month:x.month,
+   formula:x.credit_formula,
+   answer:"Credit sales: "+money(x.credit_sales),
+   marks:1,
+   explanation:"Calculate total sales multiplied by the credit sales percentage."
+  });
+ });
+
+ const currentAnswers=[];
+ current.forEach(x=>{
+  currentAnswers.push({
+   month:x.source_month+" – current-month collection",
+   formula:x.formula,
+   answer:"Gross collection: "+money(x.gross_collection),
+   marks:1,
+   explanation:"Calculate 45% of credit sales."
+  });
+  currentAnswers.push({
+   month:x.source_month+" – settlement discount",
+   formula:x.discount_formula,
+   answer:"Discount: "+money(x.discount)+"; cash received: "+money(x.cash_received),
+   marks:1,
+   explanation:"Deduct the 5% settlement discount from the gross collection."
+  });
+ });
+
+ const followingAnswers=[];
+ following.forEach(x=>{
+  followingAnswers.push({
+   month:x.source_month+" – following-month collection",
+   formula:x.formula,
+   answer:"Collection: "+money(x.collection_amount),
+   marks:2,
+   explanation:"Calculate 35% of the credit sales for the source month."
+  });
+ });
+
+ return {
+  instructions:[
+   "Award marks only for correct calculations and appropriate workings.",
+   "Accept equivalent correct methods.",
+   "Apply consequential marking where appropriate.",
+   "Allow for minor rounding differences where the method is correct.",
+   "The total assessment is 20 marks."
+  ],
+  calculation_answers:{
+   sales:salesAnswers,
+   current:currentAnswers,
+   following:followingAnswers
+  },
+  transfer_answers:{
+   transfers:data.transferAnswers,
+   instruction:"Award 1 mark for correctly transferring the three supplied credit sales figures into the schedule."
+  },
+  schedule_totals:{
+   row_totals:data.rowTotals,
+   monthly_totals:data.monthlyTotals,
+   grand_totals:data.grandTotals,
+   total_write_offs:data.totalWriteOffs
+  },
+  marking_allocation:[
+   {code:"DCS006",description:"Cash sales and credit sales calculations",marks:6},
+   {code:"DCS014",description:"Current-month collections and settlement discounts",marks:6},
+   {code:"DCS017",description:"Following-month collections",marks:6},
+   {code:"DCS010",description:"Transfer credit sales",marks:1},
+   {code:"DCS025",description:"Schedule totals",marks:1}
+  ],
+  total_marks:20
+ };
+}
+
+
+/* 13. DOCUMENT GENERATION HELPERS */
+
+async function checkAdministratorSession(){
+ const {data,error}=await db.auth.getSession();
+ if(error) throw error;
+ if(!data.session) throw new Error("Your administrator session has expired. Sign in again.");
+ if(!currentUser||data.session.user.id!==currentUser.id){
+  throw new Error("Administrator verification failed. Sign in again.");
+ }
+}
+
+async function getExistingDocuments(){
+ const {data,error}=await db
+  .from("test_dcs_generated_documents")
+  .select("id,document_type,version_id")
+  .eq("activity_id",ACTIVITY_ID)
+  .eq("version_id",currentVersionId);
+
+ if(error) throw error;
+ return data||[];
+}
+
+async function refreshExistingDocumentStatus(){
+ try{
+  const docs=await getExistingDocuments();
+  const hasQuestion=docs.some(d=>d.document_type==="question_paper");
+  const hasGuideline=docs.some(d=>d.document_type==="marking_guideline");
+
+  $("generateQuestionPaperButton").textContent=
+   hasQuestion?"Question Paper Already Generated":"Generate Question Paper";
+
+  $("generateMarkingGuidelineButton").textContent=
+   hasGuideline?"Marking Guideline Already Generated":"Generate Detailed Marking Guideline";
+
+  $("generateQuestionPaperButton").dataset.generated=String(hasQuestion);
+  $("generateMarkingGuidelineButton").dataset.generated=String(hasGuideline);
+
+  if(hasQuestion&&hasGuideline){
+   $("generationStatus").textContent="Both documents have been generated and are stored in the Test Library.";
+  }else if(hasQuestion){
+   $("generationStatus").textContent="The question paper is stored. You can still generate the detailed marking guideline.";
+  }else if(hasGuideline){
+   $("generationStatus").textContent="The detailed marking guideline is stored. You can still generate the question paper.";
+  }else{
+   $("generationStatus").textContent="No documents have been generated for this version yet.";
+  }
+
+  updateGenerationButtons();
+ }catch(err){
+  $("generationStatus").textContent="Could not check existing documents: "+err.message;
+ }
+}
+
+async function callGenerationRpc(name,args){
+ const {data,error}=await db.rpc(name,args);
+ if(error) throw error;
+ return data;
+}
+
+async function prepareGeneration(){
+ /*
+ First generation uses generation_prepare.
+ If the other document already exists, this function's can_generate
+ may be false because the database counts all documents. In that case,
+ the version is checked directly and the duplicate type is checked separately.
+ */
+
+ const existing=await getExistingDocuments();
+
+ const duplicate=existing.some(d=>
+  d.document_type===activeGenerationType
+ );
+
+ if(duplicate){
+  throw new Error("This document has already been generated for the selected version. Open it from the Test Library instead.");
+ }
+
+ if(existing.length===0){
+  const prepared=await callGenerationRpc(
+   "test_dcs_generation_prepare",
+   {
+    p_activity_id:ACTIVITY_ID,
+    p_version_id:currentVersionId
+   }
+  );
+
+  if(!prepared) throw new Error("The generation preparation function returned no response.");
+
+  const validation=prepared.validation||{};
+  if(validation.success!==true){
+   throw new Error("The database generation-readiness check did not pass: "+JSON.stringify(validation));
+  }
+
+  if(prepared.can_generate!==true){
+   throw new Error("The database did not authorise generation: "+JSON.stringify(prepared));
+  }
+ }else{
+  /*
+   The other document exists. Verify the selected draft version directly
+   so that the second document can be generated independently.
+  */
+  const validation=await callGenerationRpc(
+   "test_dcs_validate_document_generation",
+   {
+    p_activity_id:ACTIVITY_ID,
+    p_version_id:currentVersionId
+   }
+  );
+
+  if(!validation||validation.success!==true){
+   throw new Error("The selected version failed generation validation: "+JSON.stringify(validation));
+  }
+ }
+
+ const authorised=await callGenerationRpc(
+  "test_dcs_generation_authorize",
+  {
+   p_activity_id:ACTIVITY_ID,
+   p_version_id:currentVersionId
+  }
+ );
+
+ if(authorised!==true){
+  throw new Error("The database did not authorise generation for this draft version.");
+ }
+
+ return await callGenerationRpc(
+  "test_dcs_generation_get_data",
+  {
+   p_activity_id:ACTIVITY_ID,
+   p_version_id:currentVersionId
+  }
+ );
+}
+
+let activeGenerationType=null;
+
+async function createDocumentSection(documentId,number,type,title,content,marks){
+ return await callGenerationRpc(
+  "test_dcs_add_document_section",
+  {
+   p_document_id:documentId,
+   p_section_number:number,
+   p_section_type:type,
+   p_section_title:title,
+   p_section_content:content,
+   p_marks_allocated:marks
+  }
+ );
+}
+
+async function finishGeneratedDocument(documentId,content){
+ return await callGenerationRpc(
+  "test_dcs_finish_document",
+  {
+   p_document_id:documentId,
+   p_document_content:content
+  }
+ );
+}
+
+
+/* 14. GENERATE QUESTION PAPER */
+
+async function generateQuestionPaper(){
+ activeGenerationType="question_paper";
+ await generateDocument("question_paper");
+}
+
+async function generateDocument(documentType){
+ if(!documentGenerationValidated){
+  showMessage(
+   documentType==="question_paper"?"questionPaperGenerationMessage":"markingGuidelineGenerationMessage",
+   "Validate document generation before proceeding.",
+   "warning"
+  );
+  return;
+ }
+
+ if(generationInProgress) return;
+
+ const isQuestion=documentType==="question_paper";
+ const button=$(isQuestion?"generateQuestionPaperButton":"generateMarkingGuidelineButton");
+ const messageId=isQuestion?"questionPaperGenerationMessage":"markingGuidelineGenerationMessage";
+
+ if(button.dataset.generated==="true"){
+  showMessage(messageId,"This document already exists. Open it from the Test Library.","warning");
+  return;
+ }
+
+ if(!confirm(
+  "Generate the "+(isQuestion?"Question Paper":"Detailed Marking Guideline")+"?\n\n"+
+  "Assessment: Mark Validation Test\n"+
+  "Version: "+currentVersionNumber+"\n\n"+
+  "The document will be saved in the Test Library."
+ )) return;
+
+ generationInProgress=true;
+ updateGenerationButtons();
+ setBusy(button,true,"Generating document…");
+ clearMessage(messageId);
+
+ let documentId=null;
+
+ try{
+  await checkAdministratorSession();
+
+  activeGenerationType=documentType;
+
+  const raw=await prepareGeneration();
+  const data=buildGenerationData(raw);
+
+  const questionContent=buildQuestionPaper(data);
+  const guidelineContent=buildMarkingGuideline(data);
+
+  const updateResult=await callGenerationRpc(
+   "test_dcs_update_version_content",
+   {
+    p_version_id:currentVersionId,
+    p_question_content:questionContent,
+    p_answer_content:guidelineContent
+   }
+  );
+
+  if(updateResult!==true){
+   throw new Error("The assessment version content could not be saved.");
+  }
+
+  const title=isQuestion
+   ?"Debtors Collection Schedule – Question Paper"
+   :"Debtors Collection Schedule – Detailed Marking Guideline";
+
+  documentId=await callGenerationRpc(
+   "test_dcs_create_document_header",
+   {
+    p_activity_id:ACTIVITY_ID,
+    p_version_id:currentVersionId,
+    p_document_type:documentType,
+    p_document_title:title
+   }
+  );
+
+  if(!documentId){
+   throw new Error("The database did not return a document ID.");
+  }
+
+  if(isQuestion){
+   await createDocumentSection(
+    documentId,1,"instructions",
+    "Instructions to learners",
+    {
+     instructions:questionContent.instructions,
+     collection_description:questionContent.collection_description,
+     collection_rules:questionContent.collection_rules
+    },0
+   );
+
+   await createDocumentSection(
+    documentId,2,"sales_information",
+    "Information",
+    questionContent.sales_information,6
+   );
+
+   await createDocumentSection(
+    documentId,3,"schedule_matrix",
+    "Debtors Collection Schedule",
+    questionContent.schedule_matrix,14
+   );
+
+   const finished=await finishGeneratedDocument(documentId,{
+    document_type:documentType,
+    assessment_id:ACTIVITY_ID,
+    version_id:currentVersionId,
+    content:questionContent
+   });
+
+   if(finished!==true){
+    throw new Error("The question paper sections were saved, but the document could not be finalised.");
+   }
+  }else{
+   await createDocumentSection(
+    documentId,1,"marking_instructions",
+    "Marking instructions",
+    {instructions:guidelineContent.instructions},0
+   );
+
+   await createDocumentSection(
+    documentId,2,"calculation_answers",
+    "Detailed calculation answers",
+    guidelineContent.calculation_answers,18
+   );
+
+   await createDocumentSection(
+    documentId,3,"transfer_answers",
+    "Transfer of credit sales",
+    guidelineContent.transfer_answers,1
+   );
+
+   await createDocumentSection(
+    documentId,4,"schedule_totals",
+    "Schedule totals",
+    guidelineContent.schedule_totals,1
+   );
+
+   const finished=await finishGeneratedDocument(documentId,{
+    document_type:documentType,
+    assessment_id:ACTIVITY_ID,
+    version_id:currentVersionId,
+    content:guidelineContent
+   });
+
+   if(finished!==true){
+    throw new Error("The marking guideline sections were saved, but the document could not be finalised.");
+   }
+  }
+
+  showMessage(
+   messageId,
+   (isQuestion?"Question Paper":"Detailed Marking Guideline")+
+   " generated successfully.\nDocument ID: "+documentId+
+   "\nThe document is now stored in the Test Library.",
+   "info"
+  );
+
+  await loadLibrary();
+  await loadDashboard();
+  await refreshExistingDocumentStatus();
+
+ }catch(err){
+  const partial=documentId
+   ?"\n\nA document header was already created. Document ID: "+documentId+
+    "\nPlease do not retry immediately. Check the Test Library first."
+   :"";
+
+  showMessage(
+   messageId,
+   "Document generation failed: "+(err.message||String(err))+partial,
+   "error"
+  );
+
+  await refreshExistingDocumentStatus();
+
+ }finally{
+  generationInProgress=false;
+  setBusy(button,false);
+  updateGenerationButtons();
+ }
+}
+
+$("generateQuestionPaperButton").addEventListener("click",generateQuestionPaper);
+$("generateMarkingGuidelineButton").addEventListener("click",generateMarkingGuideline);
+
+async function generateMarkingGuideline(){
+ activeGenerationType="marking_guideline";
+ await generateDocument("marking_guideline");
+}
+
+
+/* 15. TEST LIBRARY */
 
 async function loadLibrary(){
  const host=$("libraryContent");
@@ -1111,10 +1792,11 @@ async function loadLibrary(){
  });
 
  await loadGuidelines(docs);
+ await refreshExistingDocumentStatus();
 }
 
 
-/* 12. MARKING GUIDELINES */
+/* 16. MARKING GUIDELINES */
 
 async function loadGuidelines(docs){
  const list=docs.filter(d=>d.document_type==="marking_guideline");
@@ -1134,7 +1816,7 @@ async function loadGuidelines(docs){
 }
 
 
-/* 13. OPEN GENERATED DOCUMENTS */
+/* 17. OPEN GENERATED DOCUMENTS */
 
 async function renderDocument(docId){
  const {data:doc,error}=await db
@@ -1174,25 +1856,32 @@ async function renderDocument(docId){
  <title>${escapeHtml(doc.document_title)}</title>
  <style>
  body{font-family:Arial,sans-serif;color:#202820;max-width:1000px;margin:30px auto;padding:20px;line-height:1.5}
- h1,h2,h3{color:#123b2b}
+ h1,h2,h3,h4{color:#123b2b}
  section{border-bottom:1px solid #ddd;padding:15px 0}
  table{border-collapse:collapse;width:100%;min-width:600px}
  td,th{border:1px solid #bbb;padding:8px;text-align:left}
  th{background:#edf5ef}
  .table-wrap{overflow-x:auto}
  .blank{background:#f1f3f2;min-width:90px;height:28px}
- @media print{body{margin:0}}
+ .marks{font-weight:bold}
+ .formula{font-family:Arial,sans-serif;background:#f5f8f6;padding:8px}
+ @media print{
+  body{margin:0;padding:12px;max-width:none}
+  section{break-inside:avoid}
+  h1,h2,h3{break-after:avoid}
+ }
  </style></head><body>
  <h1>${escapeHtml(doc.document_title)}</h1>
  <p>PowerPlay Accounting Assessment</p>
  ${body}
+ <p><button onclick="window.print()">Print / Save as PDF</button></p>
  </body></html>`);
 
  w.document.close();
 }
 
 
-/* 14. DOCUMENT SECTION RENDERING */
+/* 18. DOCUMENT SECTION RENDERING */
 
 function renderSection(s,type){
  const c=s.section_content||{};
@@ -1201,6 +1890,7 @@ function renderSection(s,type){
  if(type==="question_paper"&&s.section_type==="instructions"){
   out+=list(c.instructions);
   out+=`<p>${escapeHtml(c.collection_description||"")}</p>`;
+  out+=list(c.collection_rules||[]);
  }
  else if(s.section_type==="sales_information"){
   out+=`
@@ -1211,8 +1901,8 @@ function renderSection(s,type){
     <tr>
      <td>${escapeHtml(m.month)}</td>
      <td>${money(m.total_sales)}</td>
-     <td>${m.cash_sales_percentage}%</td>
-     <td>${m.credit_sales_percentage}%</td>
+     <td>${percentage(m.cash_sales_percentage)}</td>
+     <td>${percentage(m.credit_sales_percentage)}</td>
     </tr>`).join("")}
    </tbody></table>`;
   out+=list(c.learner_calculations||[]);
@@ -1237,7 +1927,7 @@ function renderSection(s,type){
   out+=`<pre>${escapeHtml(JSON.stringify(c,null,2))}</pre>`;
  }
 
- if(s.marks_allocated) out+=`<p><strong>${s.marks_allocated} marks</strong></p>`;
+ if(s.marks_allocated) out+=`<p class="marks"><strong>${s.marks_allocated} marks</strong></p>`;
  return out+"</section>";
 }
 
@@ -1248,7 +1938,7 @@ function list(items){
 }
 
 
-/* 15. QUESTION PAPER SCHEDULE */
+/* 19. QUESTION PAPER SCHEDULE */
 
 function renderScheduleDocument(c){
  const months=c.months||[];
@@ -1282,34 +1972,36 @@ function renderScheduleDocument(c){
 }
 
 
-/* 16. CALCULATION ANSWERS */
+/* 20. CALCULATION ANSWERS */
 
 function renderCalculations(c){
- return (c.calculations||[]).map(x=>{
-  let description=x.month||`${x.source_month||""} → ${x.collection_month||""}`;
-  let formula=x.formula||x.calculation||"";
-  let answer="";
+ let out="";
 
-  if(x.cash_received!=null){
-   answer="Cash received: "+money(x.cash_received);
-  }else if(x.collection_amount!=null){
-   answer="Collection: "+money(x.collection_amount);
-  }else{
-   answer="Cash sales: "+money(x.cash_sales)+" · Credit sales: "+money(x.credit_sales);
-  }
+ function renderGroup(title,items){
+  if(!items||!items.length) return;
+  out+=`<h3>${escapeHtml(title)}</h3>`;
 
-  return `
-   <div class="doc-section">
-    <strong>${escapeHtml(description)}</strong>
-    <p>${escapeHtml(formula)}</p>
-    <p>${escapeHtml(answer)}</p>
-    <small>${escapeHtml(x.marks||0)} marks</small>
-   </div>`;
- }).join("");
+  items.forEach(x=>{
+   out+=`
+    <div class="doc-section">
+     <strong>${escapeHtml(x.month||"Calculation")}</strong>
+     <p class="formula">${escapeHtml(x.formula||"")}</p>
+     <p>${escapeHtml(x.answer||"")}</p>
+     ${x.explanation?`<p>${escapeHtml(x.explanation)}</p>`:""}
+     <small>${escapeHtml(x.marks||0)} mark(s)</small>
+    </div>`;
+  });
+ }
+
+ renderGroup("A. Cash and credit sales calculations",c.sales||[]);
+ renderGroup("B. Current-month collections",c.current||[]);
+ renderGroup("C. Following-month collections",c.following||[]);
+
+ return out;
 }
 
 
-/* 17. TRANSFER ANSWERS */
+/* 21. TRANSFER ANSWERS */
 
 function renderTransfers(c){
  return `
@@ -1323,7 +2015,7 @@ function renderTransfers(c){
 }
 
 
-/* 18. SCHEDULE TOTALS */
+/* 22. SCHEDULE TOTALS */
 
 function renderTotals(c){
  let out=`
@@ -1362,7 +2054,7 @@ function renderTotals(c){
 }
 
 
-/* 19. APPLICATION INITIALISATION */
+/* 23. APPLICATION INITIALISATION */
 
 async function initialise(){
  try{
@@ -1385,4 +2077,5 @@ initialise();
 
 </script>
 </body>
-</html> 
+</html>
+ 
