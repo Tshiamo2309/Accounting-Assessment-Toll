@@ -3,843 +3,194 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#176b45">
 <title>PowerPlay | Accounting Test Generator</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-:root {
-  --green:#176b45;
-  --deep:#123b2b;
-  --light:#f3f5f4;
-  --grey:#d0d0d0;
-  --white:#ffffff;
-  --text:#202820;
-  --muted:#707a73;
-}
-
-* {
-  box-sizing:border-box;
-  margin:0;
-  padding:0;
-}
-
-body {
-  font-family:Arial,sans-serif;
-  background:var(--light);
-  color:var(--text);
-}
-
-/* LOGIN */
-
-#loginScreen {
-  min-height:100vh;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-  background:var(--light);
-}
-
-.login-card {
-  width:100%;
-  max-width:410px;
-  background:white;
-  padding:32px 25px;
-  border-radius:13px;
-  border:1px solid #e1e5e2;
-  box-shadow:0 8px 30px rgba(0,0,0,.06);
-}
-
-.login-brand {
-  text-align:center;
-  font-size:27px;
-  font-weight:bold;
-  letter-spacing:1px;
-  color:var(--deep);
-}
-
-.login-brand span {
-  color:var(--green);
-}
-
-.login-subtitle {
-  text-align:center;
-  font-size:11px;
-  color:var(--muted);
-  margin-top:6px;
-  margin-bottom:28px;
-}
-
-.login-card h2 {
-  font-size:20px;
-  margin-bottom:8px;
-}
-
-.login-description {
-  color:var(--muted);
-  font-size:13px;
-  line-height:1.5;
-  margin-bottom:22px;
-}
-
-.login-card label {
-  display:block;
-  font-size:13px;
-  font-weight:bold;
-  margin-bottom:7px;
-}
-
-.login-card input {
-  width:100%;
-  padding:13px;
-  border:1px solid var(--grey);
-  border-radius:7px;
-  margin-bottom:17px;
-  font-size:14px;
-  outline:none;
-}
-
-.login-card input:focus {
-  border-color:var(--green);
-}
-
-.primary-button {
-  width:100%;
-  padding:14px;
-  border:0;
-  border-radius:7px;
-  background:var(--green);
-  color:white;
-  font-size:14px;
-  font-weight:bold;
-  cursor:pointer;
-}
-
-.primary-button:disabled {
-  opacity:.6;
-  cursor:wait;
-}
-
-.login-message {
-  display:none;
-  padding:11px;
-  border-radius:6px;
-  margin-bottom:15px;
-  font-size:13px;
-  line-height:1.5;
-}
-
-.login-message.error {
-  display:block;
-  background:#fff0f0;
-  color:#a12b2b;
-}
-
-.login-message.info {
-  display:block;
-  background:#edf5ef;
-  color:var(--deep);
-}
-
-.login-footer {
-  text-align:center;
-  color:var(--muted);
-  font-size:11px;
-  margin-top:25px;
-}
-
-/* APPLICATION */
-
-#appScreen {
-  display:none;
-}
-
-header {
-  background:var(--deep);
-  color:white;
-  padding:17px 20px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:15px;
-}
-
-.brand {
-  font-size:23px;
-  font-weight:bold;
-  letter-spacing:1px;
-}
-
-.brand span {
-  color:#83c9a3;
-}
-
-header p {
-  font-size:12px;
-  margin-top:5px;
-  color:#d5e5dc;
-}
-
-.header-right {
-  display:flex;
-  align-items:center;
-  gap:12px;
-}
-
-#adminEmail {
-  font-size:12px;
-  color:#d5e5dc;
-}
-
-.logout-button {
-  border:1px solid #83c9a3;
-  color:white;
-  background:transparent;
-  padding:9px 13px;
-  border-radius:6px;
-  cursor:pointer;
-  font-size:12px;
-}
-
-.layout {
-  display:flex;
-  min-height:calc(100vh - 75px);
-}
-
-.sidebar {
-  width:230px;
-  background:white;
-  padding:20px 12px;
-  border-right:1px solid var(--grey);
-}
-
-.sidebar h4 {
-  color:var(--muted);
-  font-size:11px;
-  margin:10px 10px 15px;
-  text-transform:uppercase;
-}
-
-.nav-button {
-  width:100%;
-  display:block;
-  border:none;
-  background:transparent;
-  padding:13px 12px;
-  text-align:left;
-  font-size:14px;
-  border-radius:7px;
-  margin-bottom:5px;
-  color:var(--text);
-  cursor:pointer;
-}
-
-.nav-button:hover,
-.nav-button.active {
-  background:#e5f1e9;
-  color:var(--green);
-  font-weight:bold;
-}
-
-main {
-  flex:1;
-  padding:28px;
-  min-width:0;
-}
-
-.page-title {
-  font-size:25px;
-  margin-bottom:8px;
-}
-
-.subtitle {
-  color:var(--muted);
-  font-size:14px;
-  margin-bottom:25px;
-}
-
-.welcome {
-  background:var(--green);
-  color:white;
-  border-radius:12px;
-  padding:25px;
-  margin-bottom:22px;
-}
-
-.welcome h2 {
-  margin-bottom:9px;
-  font-size:21px;
-}
-
-.welcome p {
-  font-size:14px;
-  line-height:1.6;
-  color:#e3f0e8;
-}
-
-.stats {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:15px;
-  margin-bottom:25px;
-}
-
-.stat-card,
-.panel {
-  background:white;
-  border:1px solid #e1e5e2;
-  border-radius:10px;
-  padding:20px;
-}
-
-.stat-card small {
-  color:var(--muted);
-  font-size:12px;
-}
-
-.stat-card h2 {
-  color:var(--green);
-  margin-top:12px;
-  font-size:27px;
-}
-
-.panel h3 {
-  margin-bottom:12px;
-  font-size:16px;
-}
-
-.panel p {
-  font-size:13px;
-  color:var(--muted);
-  line-height:1.6;
-}
-
-.quick-actions {
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:12px;
-  margin-top:15px;
-}
-
-.action {
-  border:1px solid #dce5df;
-  background:#f8fbf9;
-  padding:16px;
-  border-radius:8px;
-  text-align:left;
-  cursor:pointer;
-}
-
-.action strong {
-  display:block;
-  color:var(--green);
-  margin-bottom:6px;
-}
-
-.action small {
-  color:var(--muted);
-}
-
-.page {
-  display:none;
-}
-
-.page.active {
-  display:block;
-}
-
-.coming {
-  background:white;
-  padding:25px;
-  border-radius:10px;
-  border:1px solid #e1e5e2;
-}
-
-.coming h3 {
-  color:var(--green);
-  margin-bottom:10px;
-}
-
-.coming p {
-  color:var(--muted);
-  font-size:14px;
-  line-height:1.6;
-}
-
-footer {
-  margin-top:30px;
-  color:var(--muted);
-  font-size:11px;
-  text-align:center;
-}
-
-@media(max-width:700px) {
-  header {
-    align-items:flex-start;
-    flex-wrap:wrap;
-  }
-
-  .header-right {
-    width:100%;
-    justify-content:space-between;
-  }
-
-  .layout {
-    display:block;
-  }
-
-  .sidebar {
-    width:100%;
-    display:flex;
-    overflow-x:auto;
-    padding:8px;
-    border-right:none;
-    border-bottom:1px solid var(--grey);
-  }
-
-  .sidebar h4 {
-    display:none;
-  }
-
-  .nav-button {
-    min-width:max-content;
-    width:auto;
-    margin:0 3px;
-    font-size:12px;
-    padding:12px;
-  }
-
-  main {
-    padding:17px;
-  }
-
-  .stats {
-    grid-template-columns:1fr;
-  }
-
-  .quick-actions {
-    grid-template-columns:1fr;
-  }
-}
+:root{--green:#176b45;--deep:#123b2b;--light:#f3f5f4;--line:#dce3de;--text:#202820;--muted:#68756d}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--light);color:var(--text)}
+button,input{font:inherit}button{cursor:pointer}
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card,.panel,.stat{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 15px #00000008}
+.login-card{width:100%;max-width:420px;padding:28px}.brand{text-align:center;color:var(--deep);font-size:26px;font-weight:bold;letter-spacing:1px}.brand span{color:var(--green)}
+.login-card h2{margin:25px 0 8px}.muted{color:var(--muted)}label{display:block;font-weight:bold;font-size:13px;margin:15px 0 7px}
+input{width:100%;padding:12px;border:1px solid #cbd5ce;border-radius:7px}
+.primary,.secondary,.nav-button{border:0;border-radius:7px;padding:11px 14px}
+.primary{background:var(--green);color:white;width:100%;margin-top:16px;font-weight:bold}
+.secondary{background:#e8f1eb;color:var(--deep)}
+#loginMessage,.message{padding:11px;border-radius:7px;margin:12px 0;font-size:13px;display:none;white-space:pre-wrap}
+.error{display:block;background:#fff0f0;color:#9a2929}.info{display:block;background:#edf5ef;color:var(--deep)}
+#appScreen{display:none}header{background:var(--deep);color:white;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header .brand{color:white;text-align:left}header .brand span{color:#83c9a3}header small{color:#d5e5dc}
+.layout{display:flex;min-height:calc(100vh - 72px)}aside{width:220px;background:white;border-right:1px solid var(--line);padding:15px}
+.nav-button{display:block;width:100%;text-align:left;background:transparent;margin:4px 0;color:var(--text)}
+.nav-button.active,.nav-button:hover{background:#e5f1e9;color:var(--green);font-weight:bold}
+main{padding:25px;flex:1;min-width:0}.page{display:none}.page.active{display:block}
+h1{font-size:25px;margin:0 0 7px}.subtitle{color:var(--muted);margin:0 0 22px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0}
+.stat{padding:18px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:27px;color:var(--green);margin-top:8px}
+.panel{padding:18px;margin:14px 0}.panel h3{margin:0 0 12px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#f5f8f6}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf5ef;color:var(--deep);font-size:11px}
+.doc-section{border-top:1px solid var(--line);padding:14px 0}.doc-section h4{margin:0 0 9px;color:var(--deep)}
+.doc-section p,.doc-section li{font-size:14px;line-height:1.55}.doc-section ul{padding-left:22px}
+.doc-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.schedule{min-width:720px}.blank-cell{background:#f1f3f2;min-width:85px;height:34px}
+.notice{padding:13px;background:#f7faf8;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:13px}
+@media(max-width:700px){.layout{display:block}aside{width:100%;display:flex;overflow-x:auto;padding:8px}.nav-button{width:auto;white-space:nowrap}main{padding:16px}.stats{grid-template-columns:1fr}.stat{padding:14px}}
 </style>
 </head>
-
 <body>
-
-<!-- ADMIN LOGIN -->
 <div id="loginScreen">
-  <div class="login-card">
-
-    <div class="login-brand">POWER<span>PLAY</span></div>
-    <p class="login-subtitle">ACCOUNTING TEST GENERATOR</p>
-
-    <h2>Administrator Login</h2>
-    <p class="login-description">
-      Sign in using your authorised administrator account.
-    </p>
-
-    <div id="loginMessage" class="login-message"></div>
-
-    <form id="loginForm">
-      <label for="email">Email address</label>
-      <input
-        type="email"
-        id="email"
-        placeholder="Enter your email"
-        autocomplete="username"
-        required
-      >
-
-      <label for="password">Password</label>
-      <input
-        type="password"
-        id="password"
-        placeholder="Enter your password"
-        autocomplete="current-password"
-        required
-      >
-
-      <button type="submit" id="loginButton" class="primary-button">
-        Sign In
-      </button>
-    </form>
-
-    <div class="login-footer">
-      POWERPLAY ADMINISTRATION SYSTEM
-    </div>
-
-  </div>
+ <div class="login-card">
+  <div class="brand">POWER<span>PLAY</span></div>
+  <p class="muted" style="text-align:center;font-size:11px">ACCOUNTING TEST GENERATOR</p>
+  <h2>Administrator Login</h2><p class="muted">Sign in using your authorised administrator account.</p>
+  <div id="loginMessage"></div>
+  <form id="loginForm">
+   <label for="email">Email address</label><input id="email" type="email" autocomplete="username" required>
+   <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+   <button class="primary" id="loginButton">Sign In</button>
+  </form>
+ </div>
 </div>
-
-<!-- MAIN APPLICATION -->
 <div id="appScreen">
-
-<header>
-  <div>
-    <div class="brand">POWER<span>PLAY</span></div>
-    <p>ACCOUNTING TEST GENERATOR</p>
-  </div>
-
-  <div class="header-right">
-    <span id="adminEmail"></span>
-    <button class="logout-button" onclick="logout()">
-      Sign Out
-    </button>
-  </div>
-</header>
-
-<div class="layout">
-
-  <aside class="sidebar">
-    <h4>MAIN MENU</h4>
-
-    <button class="nav-button active" onclick="showPage('dashboard', this)">
-      Dashboard
-    </button>
-
-    <button class="nav-button" onclick="showPage('generator', this)">
-      Test Generator
-    </button>
-
-    <button class="nav-button" onclick="showPage('databases', this)">
-      Question Databases
-    </button>
-
-    <button class="nav-button" onclick="showPage('library', this)">
-      Test Library
-    </button>
-
-    <button class="nav-button" onclick="showPage('guidelines', this)">
-      Marking Guidelines
-    </button>
-
-    <button class="nav-button" onclick="showPage('settings', this)">
-      Settings
-    </button>
+ <header><div><div class="brand">POWER<span>PLAY</span></div><small>ACCOUNTING TEST GENERATOR</small></div><div class="row"><span id="adminEmail"></span><button class="secondary" id="logoutButton">Sign Out</button></div></header>
+ <div class="layout">
+  <aside>
+   <button class="nav-button active" data-page="dashboard">Dashboard</button>
+   <button class="nav-button" data-page="generator">Test Generator</button>
+   <button class="nav-button" data-page="databases">Question Databases</button>
+   <button class="nav-button" data-page="library">Test Library</button>
+   <button class="nav-button" data-page="guidelines">Marking Guidelines</button>
+   <button class="nav-button" data-page="settings">Settings</button>
   </aside>
-
   <main>
-
-    <section id="dashboard" class="page active">
-      <h1 class="page-title">Dashboard</h1>
-      <p class="subtitle">PowerPlay Accounting Assessment Management</p>
-
-      <div class="welcome">
-        <h2>Welcome to PowerPlay</h2>
-        <p>
-          Your central platform for automatically assembling
-          Accounting assessments for Grade 11 and Grade 12.
-        </p>
-      </div>
-
-      <div class="stats">
-        <div class="stat-card">
-          <small>Generated Tests</small>
-          <h2>0</h2>
-        </div>
-
-        <div class="stat-card">
-          <small>Question Topics</small>
-          <h2>0</h2>
-        </div>
-
-        <div class="stat-card">
-          <small>Uploaded Guidelines</small>
-          <h2>0</h2>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h3>Quick Actions</h3>
-
-        <div class="quick-actions">
-          <button class="action" onclick="showPageById('generator')">
-            <strong>Generate a Test</strong>
-            <small>Set assessment requirements.</small>
-          </button>
-
-          <button class="action" onclick="showPageById('library')">
-            <strong>Test Library</strong>
-            <small>Access saved assessments.</small>
-          </button>
-
-          <button class="action" onclick="showPageById('databases')">
-            <strong>Question Databases</strong>
-            <small>View the database structure.</small>
-          </button>
-
-          <button class="action" onclick="showPageById('guidelines')">
-            <strong>Marking Guidelines</strong>
-            <small>Manage your uploaded documents.</small>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <section id="generator" class="page">
-      <h1 class="page-title">Test Generator</h1>
-      <p class="subtitle">Automatically assemble Accounting assessments.</p>
-
-      <div class="coming">
-        <h3>Assessment Generator</h3>
-        <p>
-          This section will allow you to select a grade, topics,
-          assessment format, total marks and other requirements.
-          The question-selection engine will assemble the assessment
-          using the approved question database.
-        </p>
-      </div>
-    </section>
-
-    <section id="databases" class="page">
-      <h1 class="page-title">Question Databases</h1>
-      <p class="subtitle">Grade-specific and topic-specific question storage.</p>
-
-      <div class="coming">
-        <h3>Database Integration Ready</h3>
-        <p>
-          Separate Grade 11 and Grade 12 question databases will
-          be connected here. Each question will contain its marks,
-          parameters and selection conditions.
-        </p>
-        <br>
-        <p>
-          The master question document will be integrated at a later
-          stage. No question data has been loaded yet.
-        </p>
-      </div>
-    </section>
-
-    <section id="library" class="page">
-      <h1 class="page-title">Test Library</h1>
-      <p class="subtitle">Your generated assessments.</p>
-
-      <div class="coming">
-        <h3>Assessment Archive</h3>
-        <p>
-          Generated tests will be saved here, with their exact
-          question selections and data preserved for future access.
-        </p>
-      </div>
-    </section>
-
-    <section id="guidelines" class="page">
-      <h1 class="page-title">Marking Guidelines</h1>
-      <p class="subtitle">Upload and manage your own memorandums.</p>
-
-      <div class="coming">
-        <h3>Document Management</h3>
-        <p>
-          Upload marking guidelines and associate them with
-          generated assessments. The system will store and provide
-          access to your documents. It will not generate memorandums.
-        </p>
-      </div>
-    </section>
-
-    <section id="settings" class="page">
-      <h1 class="page-title">Settings</h1>
-      <p class="subtitle">System configuration and administration.</p>
-
-      <div class="coming">
-        <h3>Administrator Settings</h3>
-        <p>
-          This system is restricted to authorised administrators.
-          Your access is verified through Supabase.
-        </p>
-      </div>
-    </section>
-
-    <footer>
-      POWERPLAY ACCOUNTING TEST GENERATOR
-    </footer>
-
+   <section id="dashboard" class="page active">
+    <h1>Dashboard</h1><p class="subtitle">PowerPlay Accounting Assessment Management</p>
+    <div id="dashboardMessage" class="message"></div>
+    <div class="stats">
+     <div class="stat"><small>Assessments</small><strong id="statActivities">—</strong></div>
+     <div class="stat"><small>Generated versions</small><strong id="statVersions">—</strong></div>
+     <div class="stat"><small>Stored documents</small><strong id="statDocuments">—</strong></div>
+    </div>
+    <div class="panel"><h3>Recent assessments</h3><div id="recentActivities" class="notice">Loading assessments…</div></div>
+   </section>
+   <section id="generator" class="page">
+    <h1>Test Generator</h1><p class="subtitle">Assessment generation workspace</p>
+    <div class="panel"><h3>Existing assessment</h3><div id="generatorContent" class="notice">Loading…</div><p class="muted" style="margin-top:12px">Generation controls are not enabled in this release. This page currently displays the existing assessment and its validation status.</p></div>
+   </section>
+   <section id="databases" class="page">
+    <h1>Question Databases</h1><p class="subtitle">Grade-specific question storage</p>
+    <div class="panel"><div class="notice">The DCS assessment tables are connected. Separate Grade 11 and Grade 12 question-bank management has not yet been implemented.</div></div>
+   </section>
+   <section id="library" class="page">
+    <h1>Test Library</h1><p class="subtitle">Saved assessment versions and documents</p>
+    <div id="libraryMessage" class="message"></div><div id="libraryContent" class="panel">Loading library…</div>
+   </section>
+   <section id="guidelines" class="page">
+    <h1>Marking Guidelines</h1><p class="subtitle">Stored marking guideline documents</p>
+    <div id="guidelineContent" class="panel">Loading marking guidelines…</div>
+   </section>
+   <section id="settings" class="page">
+    <h1>Settings</h1><p class="subtitle">Administrator access</p><div class="panel"><p class="notice">Access is restricted by Supabase authentication, administrator verification and the database's owner-only row-level security policies.</p></div>
+   </section>
   </main>
+ </div>
 </div>
-</div>
-
 <script>
-// SUPABASE CONNECTION
-const SUPABASE_URL = "https://obduxndcecewtpptfcsb.supabase.co";
-const SUPABASE_KEY = "sb_publishable_VWHIkaCCajeZSIsSJTXj8Q_66HksQQe";
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-// ELEMENTS
-const loginScreen = document.getElementById("loginScreen");
-const appScreen = document.getElementById("appScreen");
-const loginForm = document.getElementById("loginForm");
-const loginButton = document.getElementById("loginButton");
-const loginMessage = document.getElementById("loginMessage");
-
-// DISPLAY LOGIN MESSAGE
-function showLoginMessage(message, type = "error") {
-  loginMessage.textContent = message;
-  loginMessage.className = "login-message " + type;
+const SUPABASE_URL="https://obduxndcecewtpptfcsb.supabase.co";
+const SUPABASE_KEY="sb_publishable_VWHIkaCCajeZSIsSJTXj8Q_66HksQQe";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const ACTIVITY_ID="95b35a60-c676-434e-94cc-fda924ebf1b2";
+const VERSION_ID="1514f649-0562-4a4a-a6f4-1aedbb9ac214";
+const $=id=>document.getElementById(id);
+function showMessage(id,msg,type="info"){const el=$(id);el.textContent=msg;el.className="message "+type}
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function money(v){return v==null?"":new Intl.NumberFormat("en-ZA",{style:"currency",currency:"ZAR",maximumFractionDigits:2}).format(Number(v))}
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav-button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));}
+document.querySelectorAll(".nav-button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+async function verifyAdmin(user){
+ if(!user){showLogin();return false}
+ const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
+ if(error||!data){await db.auth.signOut();showLogin();$("loginMessage").textContent=error?"Could not verify administrator access: "+error.message:"Access denied."; $("loginMessage").className="error";return false}
+ $("loginScreen").style.display="none";$("appScreen").style.display="block";$("adminEmail").textContent=user.email||"Administrator";
+ await loadApplicationData();return true;
 }
-
-// SHOW LOGIN
-function showLogin() {
-  appScreen.style.display = "none";
-  loginScreen.style.display = "flex";
-  document.getElementById("password").value = "";
+function showLogin(){$("appScreen").style.display="none";$("loginScreen").style.display="flex";$("password").value=""}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginButton").disabled=true;$("loginButton").textContent="Signing in…";$("loginMessage").className="";try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await verifyAdmin(data.user)}catch(err){$("loginMessage").textContent=err.message;$("loginMessage").className="error"}finally{$("loginButton").disabled=false;$("loginButton").textContent="Sign In"}});
+$("logoutButton").addEventListener("click",async()=>{await db.auth.signOut();showLogin()});
+db.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT")showLogin()});
+async function loadApplicationData(){
+ await loadDashboard();await loadLibrary();
 }
-
-// VERIFY ADMINISTRATOR ACCESS
-async function verifyAdministrator(user) {
-  if (!user) {
-    showLogin();
-    return false;
-  }
-
-  const { data, error } = await supabaseClient
-    .from("admin_users")
-    .select("user_id")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (error) {
-    console.error("Administrator verification error:", error);
-    await supabaseClient.auth.signOut();
-    showLogin();
-    showLoginMessage(
-      "Unable to verify administrator access. Please try again."
-    );
-    return false;
-  }
-
-  if (!data) {
-    await supabaseClient.auth.signOut();
-    showLogin();
-    showLoginMessage(
-      "Access denied. This account is not registered as an administrator."
-    );
-    return false;
-  }
-
-  // ACCESS APPROVED
-  loginScreen.style.display = "none";
-  appScreen.style.display = "block";
-
-  document.getElementById("adminEmail").textContent = user.email || "Administrator";
-
-  return true;
+async function loadDashboard(){
+ const [a,v,d]=await Promise.all([
+  db.from("test_dcs_activities").select("id,activity_name,target_marks,activity_status,compatibility_status,created_at"),
+  db.from("test_dcs_activity_versions").select("id,activity_id,version_number,total_marks,is_approved"),
+  db.from("test_dcs_generated_documents").select("id,activity_id,document_type,is_final")
+ ]);
+ const err=[a.error,v.error,d.error].find(Boolean);if(err){showMessage("dashboardMessage","Database read failed: "+err.message,"error");return}
+ $("statActivities").textContent=a.data.length;$("statVersions").textContent=v.data.length;$("statDocuments").textContent=d.data.length;
+ $("recentActivities").innerHTML=a.data.length?`<div class="table-wrap"><table><thead><tr><th>Assessment</th><th>Marks</th><th>Status</th><th>Compatibility</th></tr></thead><tbody>${a.data.map(x=>`<tr><td>${escapeHtml(x.activity_name)}</td><td>${x.target_marks}</td><td>${escapeHtml(x.activity_status)}</td><td>${escapeHtml(x.compatibility_status||"—")}</td></tr>`).join("")}</tbody></table></div>`:"No assessments found.";
+ const act=a.data.find(x=>x.id===ACTIVITY_ID);
+ $("generatorContent").innerHTML=act?`<strong>${escapeHtml(act.activity_name)}</strong><p>Target: ${act.target_marks} marks · Status: ${escapeHtml(act.activity_status)} · Validation: ${escapeHtml(act.compatibility_status||"—")}</p>`:"The configured DCS assessment was not returned by the database.";
 }
-
-// LOGIN
-loginForm.addEventListener("submit", async function(event) {
-  event.preventDefault();
-
-  loginButton.disabled = true;
-  loginButton.textContent = "Signing in...";
-  loginMessage.className = "login-message";
-
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  try {
-    const { data, error } = await supabaseClient.auth.signInWithPassword({
-      email: email,
-      password: password
-    });
-
-    if (error) {
-      showLoginMessage(error.message);
-      return;
-    }
-
-    const authorised = await verifyAdministrator(data.user);
-
-    if (authorised) {
-      loginMessage.className = "login-message";
-      loginForm.reset();
-    }
-
-  } catch (error) {
-    console.error(error);
-    showLoginMessage("An unexpected error occurred. Please try again.");
-  } finally {
-    loginButton.disabled = false;
-    loginButton.textContent = "Sign In";
-  }
-});
-
-// LOGOUT
-async function logout() {
-  const { error } = await supabaseClient.auth.signOut();
-
-  if (error) {
-    alert("Sign out failed: " + error.message);
-    return;
-  }
-
-  showLogin();
+async function loadLibrary(){
+ const host=$("libraryContent");
+ const {data:versions,error}=await db.from("test_dcs_activity_versions").select("id,activity_id,version_number,version_type,total_marks,is_approved,created_at").order("created_at",{ascending:false});
+ if(error){host.textContent="Unable to load versions: "+error.message;return}
+ if(!versions.length){host.textContent="No saved assessment versions found.";return}
+ const {data:docs,error:docError}=await db.from("test_dcs_generated_documents").select("id,activity_id,version_id,document_type,document_title,document_format,is_final").order("created_at");
+ if(docError){host.textContent="Unable to load documents: "+docError.message;return}
+ host.innerHTML=versions.map(v=>`<div class="doc-section"><div class="row"><h3>Version ${v.version_number}</h3><span class="pill">${v.is_approved?"Approved":"Draft"}</span></div><p>${v.total_marks} marks · ${escapeHtml(v.version_type)}</p><div class="doc-actions">${docs.filter(d=>d.version_id===v.id).map(d=>`<button class="secondary" data-doc="${d.id}">${d.document_type==="question_paper"?"View Question Paper":"View Marking Guideline"}</button>`).join("")}</div></div>`).join("");
+ host.querySelectorAll("[data-doc]").forEach(b=>b.addEventListener("click",()=>renderDocument(b.dataset.doc)));
+ await loadGuidelines(docs);
 }
-
-// RESTORE EXISTING SESSION
-async function initialiseApp() {
-  loginScreen.style.display = "flex";
-  appScreen.style.display = "none";
-
-  const { data, error } = await supabaseClient.auth.getSession();
-
-  if (error) {
-    showLoginMessage("Unable to check your session. Please sign in again.");
-    return;
-  }
-
-  if (data.session) {
-    await verifyAdministrator(data.session.user);
-  } else {
-    showLogin();
-  }
+async function loadGuidelines(docs){
+ const list=docs.filter(d=>d.document_type==="marking_guideline");
+ $("guidelineContent").innerHTML=list.length?list.map(d=>`<div class="doc-section"><strong>${escapeHtml(d.document_title)}</strong><p>Version-linked document · ${d.is_final?"Final":"Draft"}</p><button class="secondary" data-guideline="${d.id}">Open marking guideline</button></div>`).join(""):"No marking guidelines found.";
+ $("guidelineContent").querySelectorAll("[data-guideline]").forEach(b=>b.addEventListener("click",()=>renderDocument(b.dataset.guideline)));
 }
-
-// HANDLE SESSION EXPIRY / SIGN OUT
-supabaseClient.auth.onAuthStateChange((event) => {
-  if (event === "SIGNED_OUT") {
-    showLogin();
-  }
-});
-
-// NAVIGATION
-function showPage(pageId, button) {
-  document.querySelectorAll(".page").forEach(page => {
-    page.classList.remove("active");
-  });
-
-  document.querySelectorAll(".nav-button").forEach(item => {
-    item.classList.remove("active");
-  });
-
-  document.getElementById(pageId).classList.add("active");
-
-  if (button) {
-    button.classList.add("active");
-  }
+async function renderDocument(docId){
+ const {data:doc,error}=await db.from("test_dcs_generated_documents").select("id,document_type,document_title,version_id").eq("id",docId).single();
+ if(error){alert("Could not open document: "+error.message);return}
+ const {data:sections,error:se}=await db.from("test_dcs_document_sections").select("section_number,section_type,section_title,section_content,marks_allocated").eq("document_id",docId).order("section_number");
+ if(se){alert("Could not load document sections: "+se.message);return}
+ const w=window.open("","_blank");if(!w){alert("Allow pop-ups to view this document.");return}
+ const body=sections.map(s=>renderSection(s,doc.document_type)).join("");
+ w.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escapeHtml(doc.document_title)}</title><style>body{font-family:Arial,sans-serif;color:#202820;max-width:1000px;margin:30px auto;padding:20px;line-height:1.5}h1,h2,h3{color:#123b2b}section{border-bottom:1px solid #ddd;padding:15px 0}.muted{color:#68756d}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:600px}td,th{border:1px solid #bbb;padding:8px;text-align:left}th{background:#edf5ef}.blank{background:#f1f3f2;min-width:90px;height:28px}@media print{body{margin:0}}</style></head><body><h1>${escapeHtml(doc.document_title)}</h1><p class="muted">PowerPlay Accounting Assessment · Version 1 · ${doc.document_type==="question_paper"?"Question Paper":"Marking Guideline"}</p>${body}<script>window.onload=()=>{};<\/script></body></html>`);
+ w.document.close();
 }
-
-function showPageById(pageId) {
-  const buttons = document.querySelectorAll(".nav-button");
-
-  buttons.forEach(button => {
-    const page = button.getAttribute("onclick");
-
-    if (page && page.includes("'" + pageId + "'")) {
-      showPage(pageId, button);
-    }
-  });
+function renderSection(s,type){
+ const c=s.section_content||{};let out=`<section><h2>${escapeHtml(s.section_title||"Section "+s.section_number)}</h2>`;
+ if(type==="question_paper"&&s.section_type==="instructions"){out+=list(c.instructions);out+=`<p>${escapeHtml(c.collection_description||"")}</p>`}
+ else if(s.section_type==="sales_information"){out+=`<table><thead><tr><th>Month</th><th>Total sales</th><th>Cash sales %</th><th>Credit sales %</th></tr></thead><tbody>${(c.months||[]).map(m=>`<tr><td>${escapeHtml(m.month)}</td><td>${money(m.total_sales)}</td><td>${m.cash_sales_percentage}%</td><td>${m.credit_sales_percentage}%</td></tr>`).join("")}</tbody></table>`;out+=list(c.learner_calculations||[])}
+ else if(s.section_type==="schedule_matrix"){out+=list(c.learner_instructions||[]);out+=renderSchedule(c)}
+ else if(s.section_type==="marking_instructions"){out+=list(c.instructions||[])}
+ else if(s.section_type==="calculation_answers"){out+=renderCalculations(c)}
+ else if(s.section_type==="schedule_totals"){out+=renderTotals(c)}
+ else{out+=`<pre>${escapeHtml(JSON.stringify(c,null,2))}</pre>`}
+ if(s.marks_allocated)out+=`<p><strong>${s.marks_allocated} marks</strong></p>`;return out+"</section>";
 }
-
-// START
-initialiseApp();
+function list(items){return items&&items.length?`<ul>${items.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul>`:""}
+function renderSchedule(c){
+ const months=c.months||[];return `<div class="table-wrap"><table class="schedule"><thead><tr><th>Source month</th><th>Credit sales</th>${months.map(m=>`<th>${escapeHtml(m)}</th>`).join("")}<th>Write-off</th><th>Row total</th></tr></thead><tbody>${(c.rows||[]).map(r=>`<tr><td>${escapeHtml(r.source_month)}</td><td class="blank"></td>${months.map(m=>{const val=(r.collections||{})[m];return `<td class="${val==null?"blank":""}">${val==null?"":money(val)}</td>`}).join("")}<td>${money(r.write_off)}</td><td class="blank"></td></tr>`).join("")}</tbody><tfoot><tr><th>Monthly totals</th><td></td>${months.map(()=>`<td class="blank"></td>`).join("")}<td></td><td class="blank"></td></tr><tr><th colspan="${months.length+4}">Grand total</th><td class="blank"></td></tr></tfoot></table></div>`;
+}
+function renderCalculations(c){
+ return (c.calculations||[]).map(x=>`<div class="doc-section"><strong>${escapeHtml(x.month||`${x.source_month||""} → ${x.collection_month||""}`)}</strong><p>${escapeHtml(x.formula||x.calculation||"")}</p><p>${x.cash_received!=null?"Cash received: "+money(x.cash_received):x.collection_amount!=null?"Collection: "+money(x.collection_amount):"Cash sales: "+money(x.cash_sales)+" · Credit sales: "+money(x.credit_sales)}</p><small>${x.marks||0} marks</small></div>`).join("");
+}
+function renderTotals(c){
+ let out="<h3>Row totals</h3><table><tr><th>Source month</th><th>Gross collections</th><th>Discount</th><th>Cash received</th></tr>";
+ out+=(c.row_totals||[]).map(x=>`<tr><td>${escapeHtml(x.source_month)}</td><td>${money(x.gross_collection)}</td><td>${money(x.discount)}</td><td>${money(x.cash_received)}</td></tr>`).join("");
+ out+="</table><h3 style='margin-top:18px'>Monthly totals</h3><table><tr><th>Month</th><th>Gross</th><th>Discount</th><th>Cash received</th></tr>";
+ out+=(c.monthly_totals||[]).map(x=>`<tr><td>${escapeHtml(x.month)}</td><td>${money(x.gross_collection)}</td><td>${money(x.discount)}</td><td>${money(x.cash_received)}</td></tr>`).join("");
+ const g=c.grand_totals||{};return out+`</table><h3 style="margin-top:18px">Grand totals</h3><p>Gross collections: ${money(g.gross_collections)} · Discounts: ${money(g.settlement_discounts)} · Cash received: ${money(g.cash_received)}</p>`;
+}
+async function initialise(){const {data,error}=await db.auth.getSession();if(error){$("loginMessage").textContent=error.message;$("loginMessage").className="error";return}if(data.session)await verifyAdmin(data.session.user)}
+initialise();
 </script>
-
 </body>
 </html>
+ 
