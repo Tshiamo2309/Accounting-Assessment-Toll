@@ -8,55 +8,116 @@
 <title>PowerPlay | Accounting Test Generator</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--green:#176b45;--deep:#123b2b;--light:#f3f5f4;--line:#dce3de;--text:#202820;--muted:#68756d}
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--light);color:var(--text)}
-button,input{font:inherit}button{cursor:pointer}
+:root{
+ --green:#176b45;--deep:#123b2b;--light:#f3f5f4;
+ --line:#dce3de;--text:#202820;--muted:#68756d;
+ --red:#a52d2d;--amber:#8a5b0a;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--light);color:var(--text)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
 #loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 .login-card,.panel,.stat{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 15px #00000008}
-.login-card{width:100%;max-width:420px;padding:28px}.brand{text-align:center;color:var(--deep);font-size:26px;font-weight:bold;letter-spacing:1px}.brand span{color:var(--green)}
-.login-card h2{margin:25px 0 8px}.muted{color:var(--muted)}label{display:block;font-weight:bold;font-size:13px;margin:15px 0 7px}
-input{width:100%;padding:12px;border:1px solid #cbd5ce;border-radius:7px}
-.primary,.secondary,.nav-button{border:0;border-radius:7px;padding:11px 14px}
-.primary{background:var(--green);color:white;width:100%;margin-top:16px;font-weight:bold}
+.login-card{width:100%;max-width:420px;padding:28px}
+.brand{text-align:center;color:var(--deep);font-size:26px;font-weight:bold;letter-spacing:1px}
+.brand span{color:var(--green)}
+.login-card h2{margin:25px 0 8px}
+.muted{color:var(--muted)}
+label{display:block;font-weight:bold;font-size:13px;margin:15px 0 7px}
+input,select{width:100%;padding:12px;border:1px solid #cbd5ce;border-radius:7px;background:white}
+.primary,.secondary,.danger,.nav-button{border:0;border-radius:7px;padding:11px 14px}
+.primary{background:var(--green);color:white;font-weight:bold}
 .secondary{background:#e8f1eb;color:var(--deep)}
+.danger{background:#fff0f0;color:var(--red)}
+#loginForm .primary{width:100%;margin-top:16px}
 #loginMessage,.message{padding:11px;border-radius:7px;margin:12px 0;font-size:13px;display:none;white-space:pre-wrap}
-.error{display:block;background:#fff0f0;color:#9a2929}.info{display:block;background:#edf5ef;color:var(--deep)}
-#appScreen{display:none}header{background:var(--deep);color:white;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-header .brand{color:white;text-align:left}header .brand span{color:#83c9a3}header small{color:#d5e5dc}
-.layout{display:flex;min-height:calc(100vh - 72px)}aside{width:220px;background:white;border-right:1px solid var(--line);padding:15px}
+.error{display:block;background:#fff0f0;color:#9a2929}
+.info{display:block;background:#edf5ef;color:var(--deep)}
+.warning{display:block;background:#fff6e6;color:var(--amber)}
+#appScreen{display:none}
+header{background:var(--deep);color:white;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header .brand{color:white;text-align:left}
+header .brand span{color:#83c9a3}
+header small{color:#d5e5dc}
+.layout{display:flex;min-height:calc(100vh - 72px)}
+aside{width:220px;background:white;border-right:1px solid var(--line);padding:15px}
 .nav-button{display:block;width:100%;text-align:left;background:transparent;margin:4px 0;color:var(--text)}
 .nav-button.active,.nav-button:hover{background:#e5f1e9;color:var(--green);font-weight:bold}
-main{padding:25px;flex:1;min-width:0}.page{display:none}.page.active{display:block}
-h1{font-size:25px;margin:0 0 7px}.subtitle{color:var(--muted);margin:0 0 22px}
+main{padding:25px;flex:1;min-width:0}
+.page{display:none}
+.page.active{display:block}
+h1{font-size:25px;margin:0 0 7px}
+.subtitle{color:var(--muted);margin:0 0 22px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0}
-.stat{padding:18px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:27px;color:var(--green);margin-top:8px}
-.panel{padding:18px;margin:14px 0}.panel h3{margin:0 0 12px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#f5f8f6}
+.stat{padding:18px}
+.stat small{color:var(--muted)}
+.stat strong{display:block;font-size:27px;color:var(--green);margin-top:8px}
+.panel{padding:18px;margin:14px 0}
+.panel h3{margin:0 0 12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f5f8f6}
 .pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf5ef;color:var(--deep);font-size:11px}
-.doc-section{border-top:1px solid var(--line);padding:14px 0}.doc-section h4{margin:0 0 9px;color:var(--deep)}
-.doc-section p,.doc-section li{font-size:14px;line-height:1.55}.doc-section ul{padding-left:22px}
-.doc-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.schedule{min-width:720px}.blank-cell{background:#f1f3f2;min-width:85px;height:34px}
 .notice{padding:13px;background:#f7faf8;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:13px}
-@media(max-width:700px){.layout{display:block}aside{width:100%;display:flex;overflow-x:auto;padding:8px}.nav-button{width:auto;white-space:nowrap}main{padding:16px}.stats{grid-template-columns:1fr}.stat{padding:14px}}
+.schedule{min-width:850px}
+.doc-section{border-top:1px solid var(--line);padding:14px 0}
+.doc-section h4{margin:0 0 9px;color:var(--deep)}
+.doc-section p,.doc-section li{font-size:14px;line-height:1.55}
+.doc-section ul{padding-left:22px}
+.blank-cell{background:#f1f3f2;min-width:85px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8f6;padding:12px;border-radius:7px;font-size:12px}
+.small{font-size:12px}
+@media(max-width:700px){
+ .layout{display:block}
+ aside{width:100%;display:flex;overflow-x:auto;padding:8px}
+ .nav-button{width:auto;white-space:nowrap}
+ main{padding:16px}
+ .stats{grid-template-columns:1fr}
+ .stat{padding:14px}
+}
+@media print{
+ header,aside,.actions,button{display:none!important}
+ main{padding:0}
+ .panel{box-shadow:none}
+}
 </style>
 </head>
 <body>
+
 <div id="loginScreen">
  <div class="login-card">
   <div class="brand">POWER<span>PLAY</span></div>
   <p class="muted" style="text-align:center;font-size:11px">ACCOUNTING TEST GENERATOR</p>
-  <h2>Administrator Login</h2><p class="muted">Sign in using your authorised administrator account.</p>
+  <h2>Administrator Login</h2>
+  <p class="muted">Sign in using your authorised administrator account.</p>
   <div id="loginMessage"></div>
   <form id="loginForm">
-   <label for="email">Email address</label><input id="email" type="email" autocomplete="username" required>
-   <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+   <label for="email">Email address</label>
+   <input id="email" type="email" autocomplete="username" required>
+   <label for="password">Password</label>
+   <input id="password" type="password" autocomplete="current-password" required>
    <button class="primary" id="loginButton">Sign In</button>
   </form>
  </div>
 </div>
+
 <div id="appScreen">
- <header><div><div class="brand">POWER<span>PLAY</span></div><small>ACCOUNTING TEST GENERATOR</small></div><div class="row"><span id="adminEmail"></span><button class="secondary" id="logoutButton">Sign Out</button></div></header>
+ <header>
+  <div>
+   <div class="brand">POWER<span>PLAY</span></div>
+   <small>ACCOUNTING TEST GENERATOR</small>
+  </div>
+  <div class="row">
+   <span id="adminEmail"></span>
+   <button class="secondary" id="logoutButton">Sign Out</button>
+  </div>
+ </header>
+
  <div class="layout">
   <aside>
    <button class="nav-button active" data-page="dashboard">Dashboard</button>
@@ -66,130 +127,986 @@ h1{font-size:25px;margin:0 0 7px}.subtitle{color:var(--muted);margin:0 0 22px}
    <button class="nav-button" data-page="guidelines">Marking Guidelines</button>
    <button class="nav-button" data-page="settings">Settings</button>
   </aside>
+
   <main>
    <section id="dashboard" class="page active">
-    <h1>Dashboard</h1><p class="subtitle">PowerPlay Accounting Assessment Management</p>
+    <h1>Dashboard</h1>
+    <p class="subtitle">PowerPlay Accounting Assessment Management</p>
     <div id="dashboardMessage" class="message"></div>
     <div class="stats">
      <div class="stat"><small>Assessments</small><strong id="statActivities">—</strong></div>
      <div class="stat"><small>Generated versions</small><strong id="statVersions">—</strong></div>
      <div class="stat"><small>Stored documents</small><strong id="statDocuments">—</strong></div>
     </div>
-    <div class="panel"><h3>Recent assessments</h3><div id="recentActivities" class="notice">Loading assessments…</div></div>
+    <div class="panel">
+     <h3>Recent assessments</h3>
+     <div id="recentActivities" class="notice">Loading assessments…</div>
+    </div>
    </section>
+
    <section id="generator" class="page">
-    <h1>Test Generator</h1><p class="subtitle">Assessment generation workspace</p>
-    <div class="panel"><h3>Existing assessment</h3><div id="generatorContent" class="notice">Loading…</div><p class="muted" style="margin-top:12px">Generation controls are not enabled in this release. This page currently displays the existing assessment and its validation status.</p></div>
+    <h1>Test Generator</h1>
+    <p class="subtitle">Assessment generation workspace</p>
+
+    <div class="panel">
+     <h3>Selected assessment</h3>
+     <div id="generatorContent" class="notice">Loading assessment…</div>
+     <div class="actions">
+      <button class="secondary" id="refreshPreviewButton">Refresh Assessment</button>
+      <button class="primary" id="previewButton">Preview Schedule</button>
+     </div>
+     <div id="previewMessage" class="message"></div>
+    </div>
+
+    <div class="panel">
+     <h3>Schedule Preview</h3>
+     <div id="previewContent" class="notice">
+      Select Preview Schedule to calculate and inspect the debtors collection schedule.
+     </div>
+    </div>
+
+    <div class="panel">
+     <h3>Assessment Version</h3>
+     <p class="muted small">Create a new draft version after the assessment passes generation-readiness validation.</p>
+     <div class="actions">
+      <button class="primary" id="createVersionButton">Create Draft Version</button>
+      <button class="secondary" id="saveCellsButton" disabled>Save Schedule Cells</button>
+     </div>
+     <div id="versionMessage" class="message"></div>
+     <div id="versionInfo" class="notice">No version selected in this session.</div>
+    </div>
    </section>
+
    <section id="databases" class="page">
-    <h1>Question Databases</h1><p class="subtitle">Grade-specific question storage</p>
-    <div class="panel"><div class="notice">The DCS assessment tables are connected. Separate Grade 11 and Grade 12 question-bank management has not yet been implemented.</div></div>
+    <h1>Question Databases</h1>
+    <p class="subtitle">Grade-specific question storage</p>
+    <div class="panel">
+     <div class="notice">
+      The current database connection includes the Debtors Collection Schedule assessment tables.
+      Separate Grade 11 and Grade 12 question-bank management is not yet implemented.
+     </div>
+    </div>
    </section>
+
    <section id="library" class="page">
-    <h1>Test Library</h1><p class="subtitle">Saved assessment versions and documents</p>
-    <div id="libraryMessage" class="message"></div><div id="libraryContent" class="panel">Loading library…</div>
+    <h1>Test Library</h1>
+    <p class="subtitle">Saved assessment versions and documents</p>
+    <div id="libraryMessage" class="message"></div>
+    <div id="libraryContent" class="panel">Loading library…</div>
    </section>
+
    <section id="guidelines" class="page">
-    <h1>Marking Guidelines</h1><p class="subtitle">Stored marking guideline documents</p>
+    <h1>Marking Guidelines</h1>
+    <p class="subtitle">Stored marking guideline documents</p>
     <div id="guidelineContent" class="panel">Loading marking guidelines…</div>
    </section>
+
    <section id="settings" class="page">
-    <h1>Settings</h1><p class="subtitle">Administrator access</p><div class="panel"><p class="notice">Access is restricted by Supabase authentication, administrator verification and the database's owner-only row-level security policies.</p></div>
+    <h1>Settings</h1>
+    <p class="subtitle">Administrator access and application information</p>
+    <div class="panel">
+     <p class="notice">
+      Access is restricted by Supabase authentication, administrator verification
+      and database row-level security policies.
+     </p>
+     <p><strong>Assessment ID</strong></p>
+     <p class="small" id="settingsActivity"></p>
+     <p><strong>Current version ID</strong></p>
+     <p class="small" id="settingsVersion">None</p>
+    </div>
    </section>
   </main>
  </div>
 </div>
+
 <script>
-const SUPABASE_URL="https://obduxndcecewtpptfcsb.supabase.co";
-const SUPABASE_KEY="sb_publishable_VWHIkaCCajeZSIsSJTXj8Q_66HksQQe";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const ACTIVITY_ID="95b35a60-c676-434e-94cc-fda924ebf1b2";
-const VERSION_ID="1514f649-0562-4a4a-a6f4-1aedbb9ac214";
-const $=id=>document.getElementById(id);
-function showMessage(id,msg,type="info"){const el=$(id);el.textContent=msg;el.className="message "+type}
-function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function money(v){return v==null?"":new Intl.NumberFormat("en-ZA",{style:"currency",currency:"ZAR",maximumFractionDigits:2}).format(Number(v))}
-function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav-button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));}
-document.querySelectorAll(".nav-button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+"use strict";
+
+/* =====================================================
+   1. SUPABASE CONFIGURATION
+===================================================== */
+
+const SUPABASE_URL =
+ "https://obduxndcecewtpptfcsb.supabase.co";
+
+const SUPABASE_KEY =
+ "sb_publishable_VWHIkaCCajeZSIsSJTXj8Q_66HksQQe";
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+const ACTIVITY_ID =
+ "95b35a60-c676-434e-94cc-fda924ebf1b2";
+
+let currentUser = null;
+let currentVersionId = null;
+let currentVersionNumber = null;
+let latestPreview = null;
+
+const $ = id => document.getElementById(id);
+
+/* =====================================================
+   2. GENERAL FUNCTIONS
+===================================================== */
+
+function showMessage(id,message,type="info"){
+ const el=$(id);
+ el.textContent=message;
+ el.className="message "+type;
+}
+
+function clearMessage(id){
+ const el=$(id);
+ el.textContent="";
+ el.className="message";
+}
+
+function escapeHtml(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+}
+
+function money(value){
+ if(value===null||value===undefined||value==="") return "—";
+ return new Intl.NumberFormat("en-ZA",{
+  style:"currency",
+  currency:"ZAR",
+  minimumFractionDigits:2,
+  maximumFractionDigits:2
+ }).format(Number(value));
+}
+
+function dateLabel(value){
+ if(!value) return "—";
+ const d=new Date(value+"T00:00:00");
+ return d.toLocaleDateString("en-ZA",{
+  month:"long",year:"numeric"
+ });
+}
+
+function setBusy(button,busy,label){
+ if(busy){
+  button.dataset.oldText=button.textContent;
+  button.disabled=true;
+  button.textContent=label||"Please wait…";
+ }else{
+  button.disabled=false;
+  button.textContent=button.dataset.oldText||label||"Continue";
+ }
+}
+
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>{
+  p.classList.toggle("active",p.id===id);
+ });
+ document.querySelectorAll(".nav-button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===id);
+ });
+}
+
+document.querySelectorAll(".nav-button").forEach(b=>{
+ b.addEventListener("click",()=>showPage(b.dataset.page));
+});
+
+/* =====================================================
+   3. AUTHENTICATION AND ADMIN VERIFICATION
+===================================================== */
+
+function showLogin(){
+ currentUser=null;
+ currentVersionId=null;
+ latestPreview=null;
+ $("appScreen").style.display="none";
+ $("loginScreen").style.display="flex";
+ $("password").value="";
+}
+
 async function verifyAdmin(user){
- if(!user){showLogin();return false}
- const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
- if(error||!data){await db.auth.signOut();showLogin();$("loginMessage").textContent=error?"Could not verify administrator access: "+error.message:"Access denied."; $("loginMessage").className="error";return false}
- $("loginScreen").style.display="none";$("appScreen").style.display="block";$("adminEmail").textContent=user.email||"Administrator";
- await loadApplicationData();return true;
+ if(!user){
+  showLogin();
+  return false;
+ }
+
+ const {data,error}=await db
+  .from("admin_users")
+  .select("user_id")
+  .eq("user_id",user.id)
+  .maybeSingle();
+
+ if(error||!data){
+  await db.auth.signOut();
+  showLogin();
+  $("loginMessage").textContent=error
+   ?"Could not verify administrator access: "+error.message
+   :"Access denied. This account is not an authorised administrator.";
+  $("loginMessage").className="error";
+  return false;
+ }
+
+ currentUser=user;
+ $("loginScreen").style.display="none";
+ $("appScreen").style.display="block";
+ $("adminEmail").textContent=user.email||"Administrator";
+ $("settingsActivity").textContent=ACTIVITY_ID;
+
+ await loadApplicationData();
+ return true;
 }
-function showLogin(){$("appScreen").style.display="none";$("loginScreen").style.display="flex";$("password").value=""}
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginButton").disabled=true;$("loginButton").textContent="Signing in…";$("loginMessage").className="";try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await verifyAdmin(data.user)}catch(err){$("loginMessage").textContent=err.message;$("loginMessage").className="error"}finally{$("loginButton").disabled=false;$("loginButton").textContent="Sign In"}});
-$("logoutButton").addEventListener("click",async()=>{await db.auth.signOut();showLogin()});
-db.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT")showLogin()});
+
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ const button=$("loginButton");
+ setBusy(button,true,"Signing in…");
+ clearMessage("loginMessage");
+
+ try{
+  const {data,error}=await db.auth.signInWithPassword({
+   email:$("email").value.trim(),
+   password:$("password").value
+  });
+
+  if(error) throw error;
+
+  await verifyAdmin(data.user);
+
+ }catch(err){
+  $("loginMessage").textContent=err.message||String(err);
+  $("loginMessage").className="error";
+ }finally{
+  setBusy(button,false);
+ }
+});
+
+$("logoutButton").addEventListener("click",async()=>{
+ await db.auth.signOut();
+ showLogin();
+});
+
+db.auth.onAuthStateChange((event)=>{
+ if(event==="SIGNED_OUT") showLogin();
+});
+
+/* =====================================================
+   4. LOAD APPLICATION DATA
+===================================================== */
+
 async function loadApplicationData(){
- await loadDashboard();await loadLibrary();
+ await loadDashboard();
+ await loadLibrary();
+ await loadAssessment();
 }
+
+async function loadAssessment(){
+ const {data,error}=await db
+  .from("test_dcs_activities")
+  .select("id,activity_name,description,target_marks,recommended_marks,activity_status,compatibility_status")
+  .eq("id",ACTIVITY_ID)
+  .single();
+
+ if(error){
+  $("generatorContent").textContent=
+   "Unable to load assessment: "+error.message;
+  return;
+ }
+
+ $("generatorContent").innerHTML=`
+  <strong>${escapeHtml(data.activity_name)}</strong>
+  <p>${escapeHtml(data.description||"")}</p>
+  <p>Target marks: <strong>${data.target_marks}</strong></p>
+  <p>Status: <span class="pill">${escapeHtml(data.activity_status)}</span></p>
+  <p>Compatibility: <span class="pill">${escapeHtml(data.compatibility_status||"Unknown")}</span></p>
+ `;
+}
+
+/* =====================================================
+   5. DASHBOARD
+===================================================== */
+
 async function loadDashboard(){
  const [a,v,d]=await Promise.all([
-  db.from("test_dcs_activities").select("id,activity_name,target_marks,activity_status,compatibility_status,created_at"),
-  db.from("test_dcs_activity_versions").select("id,activity_id,version_number,total_marks,is_approved"),
-  db.from("test_dcs_generated_documents").select("id,activity_id,document_type,is_final")
+  db.from("test_dcs_activities")
+   .select("id,activity_name,target_marks,activity_status,compatibility_status,created_at"),
+
+  db.from("test_dcs_activity_versions")
+   .select("id,activity_id,version_number,total_marks,is_approved"),
+
+  db.from("test_dcs_generated_documents")
+   .select("id,activity_id,document_type,is_final")
  ]);
- const err=[a.error,v.error,d.error].find(Boolean);if(err){showMessage("dashboardMessage","Database read failed: "+err.message,"error");return}
- $("statActivities").textContent=a.data.length;$("statVersions").textContent=v.data.length;$("statDocuments").textContent=d.data.length;
- $("recentActivities").innerHTML=a.data.length?`<div class="table-wrap"><table><thead><tr><th>Assessment</th><th>Marks</th><th>Status</th><th>Compatibility</th></tr></thead><tbody>${a.data.map(x=>`<tr><td>${escapeHtml(x.activity_name)}</td><td>${x.target_marks}</td><td>${escapeHtml(x.activity_status)}</td><td>${escapeHtml(x.compatibility_status||"—")}</td></tr>`).join("")}</tbody></table></div>`:"No assessments found.";
+
+ const err=[a.error,v.error,d.error].find(Boolean);
+
+ if(err){
+  showMessage("dashboardMessage",
+   "Database read failed: "+err.message,"error");
+  return;
+ }
+
+ $("statActivities").textContent=a.data.length;
+ $("statVersions").textContent=v.data.length;
+ $("statDocuments").textContent=d.data.length;
+
+ $("recentActivities").innerHTML=a.data.length
+  ?`<div class="table-wrap"><table>
+   <thead><tr>
+    <th>Assessment</th><th>Marks</th><th>Status</th><th>Compatibility</th>
+   </tr></thead>
+   <tbody>${a.data.map(x=>`
+    <tr>
+     <td>${escapeHtml(x.activity_name)}</td>
+     <td>${x.target_marks}</td>
+     <td>${escapeHtml(x.activity_status)}</td>
+     <td>${escapeHtml(x.compatibility_status||"—")}</td>
+    </tr>
+   `).join("")}</tbody></table></div>`
+  :"No assessments found.";
+
  const act=a.data.find(x=>x.id===ACTIVITY_ID);
- $("generatorContent").innerHTML=act?`<strong>${escapeHtml(act.activity_name)}</strong><p>Target: ${act.target_marks} marks · Status: ${escapeHtml(act.activity_status)} · Validation: ${escapeHtml(act.compatibility_status||"—")}</p>`:"The configured DCS assessment was not returned by the database.";
+
+ if(act){
+  $("generatorContent").innerHTML=`
+   <strong>${escapeHtml(act.activity_name)}</strong>
+   <p>Target: ${act.target_marks} marks · Status:
+   ${escapeHtml(act.activity_status)} · Validation:
+   ${escapeHtml(act.compatibility_status||"—")}</p>`;
+ }
 }
+
+/* =====================================================
+   6. SCHEDULE PREVIEW
+===================================================== */
+
+function renderPreview(preview){
+ if(!preview||typeof preview!=="object"){
+  return "No valid preview data was returned.";
+ }
+
+ const rows=Array.isArray(preview.rows)?preview.rows:[];
+ const months=rows.length&&Array.isArray(rows[0].cells)
+  ?[...new Set(rows.flatMap(r=>(r.cells||[]).map(c=>c.collection_month)))]
+  :[];
+
+ let html=`
+  <div class="row">
+   <strong>Schedule calculation results</strong>
+   <span class="pill">${preview.valid===true?"Valid":"Review required"}</span>
+  </div>
+  <div class="table-wrap">
+  <table class="schedule">
+   <thead><tr>
+    <th>Source month</th>
+    <th>Credit sales</th>
+    ${months.map(m=>`<th>${escapeHtml(dateLabel(m))}</th>`).join("")}
+    <th>Row gross total</th>
+    <th>Discount</th>
+    <th>Cash received</th>
+   </tr></thead><tbody>
+ `;
+
+ rows.forEach(row=>{
+  const cells=row.cells||[];
+  html+=`<tr>
+   <td>${escapeHtml(dateLabel(row.source_month))}</td>
+   <td>${money(row.credit_sales)}</td>`;
+
+  months.forEach(month=>{
+   const cell=cells.find(c=>c.collection_month===month);
+   html+=`<td>${cell?money(cell.gross_collection):"—"}</td>`;
+  });
+
+  html+=`
+   <td>${money(row.row_gross_total)}</td>
+   <td>${money(row.row_discount_total)}</td>
+   <td>${money(row.row_cash_total)}</td>
+  </tr>`;
+ });
+
+ html+=`</tbody></table></div>`;
+
+ html+=`
+  <div class="stats">
+   <div class="stat"><small>Total gross collections</small>
+    <strong>${money(preview.total_gross_collections)}</strong></div>
+   <div class="stat"><small>Settlement discounts</small>
+    <strong>${money(preview.total_settlement_discount)}</strong></div>
+   <div class="stat"><small>Total cash received</small>
+    <strong>${money(preview.total_cash_received)}</strong></div>
+  </div>
+ `;
+
+ if(preview.errors){
+  html+=`<h4>Validation errors</h4><pre>${escapeHtml(JSON.stringify(preview.errors,null,2))}</pre>`;
+ }
+
+ if(preview.warnings){
+  html+=`<h4>Warnings</h4><pre>${escapeHtml(JSON.stringify(preview.warnings,null,2))}</pre>`;
+ }
+
+ html+=`<details><summary>View complete preview data</summary>
+ <pre>${escapeHtml(JSON.stringify(preview,null,2))}</pre></details>`;
+
+ return html;
+}
+
+async function previewSchedule(){
+ const button=$("previewButton");
+ setBusy(button,true,"Calculating…");
+ clearMessage("previewMessage");
+ $("previewContent").textContent="Calculating schedule…";
+
+ try{
+  const {data,error}=await db.rpc(
+   "test_dcs_preview_schedule_matrix",
+   {p_activity_id:ACTIVITY_ID}
+  );
+
+  if(error) throw error;
+
+  latestPreview=data;
+
+  $("previewContent").innerHTML=renderPreview(data);
+
+  if(data&&data.valid===true){
+   showMessage("previewMessage",
+    "Schedule preview completed successfully. You can now create a draft assessment version.",
+    "info");
+  }else{
+   showMessage("previewMessage",
+    "The preview returned validation issues. Review the results before creating a version.",
+    "warning");
+  }
+
+ }catch(err){
+  latestPreview=null;
+  $("previewContent").textContent="Preview failed.";
+  showMessage("previewMessage",
+   "Preview error: "+(err.message||String(err)),"error");
+ }finally{
+  setBusy(button,false);
+ }
+}
+
+$("previewButton").addEventListener("click",previewSchedule);
+
+$("refreshPreviewButton").addEventListener("click",async()=>{
+ await loadAssessment();
+ await previewSchedule();
+});
+
+/* =====================================================
+   7. CREATE ASSESSMENT VERSION
+===================================================== */
+
+async function createVersion(){
+ const button=$("createVersionButton");
+ setBusy(button,true,"Creating version…");
+ clearMessage("versionMessage");
+
+ try{
+  const {data,error}=await db.rpc(
+   "test_dcs_create_assessment_version",
+   {p_activity_id:ACTIVITY_ID}
+  );
+
+  if(error) throw error;
+
+  if(!data||data.success!==true){
+   throw new Error(data?.message||"Version creation was unsuccessful.");
+  }
+
+  currentVersionId=data.version_id;
+  currentVersionNumber=data.version_number;
+
+  $("settingsVersion").textContent=currentVersionId;
+
+  $("versionInfo").innerHTML=`
+   <strong>Draft version created successfully.</strong>
+   <p>Version number: ${currentVersionNumber}</p>
+   <p>Version ID: ${escapeHtml(currentVersionId)}</p>
+   <p>Total marks: ${data.total_marks}</p>
+   <p>Approval status: Draft / Not approved</p>
+  `;
+
+  $("saveCellsButton").disabled=false;
+
+  showMessage("versionMessage",
+   data.message||"Assessment version created successfully.",
+   "info");
+
+  await loadDashboard();
+  await loadLibrary();
+
+ }catch(err){
+  showMessage("versionMessage",
+   "Version creation failed: "+(err.message||String(err)),
+   "error");
+ }finally{
+  setBusy(button,false);
+ }
+}
+
+$("createVersionButton").addEventListener("click",()=>{
+ if(!confirm("Create a new draft assessment version?")) return;
+ createVersion();
+});
+
+/* =====================================================
+   8. SAVE SCHEDULE CELLS
+===================================================== */
+
+async function saveScheduleCells(){
+ if(!currentVersionId){
+  showMessage("versionMessage",
+   "Create a draft assessment version first.","warning");
+  return;
+ }
+
+ const button=$("saveCellsButton");
+ setBusy(button,true,"Saving schedule cells…");
+ clearMessage("versionMessage");
+
+ try{
+  const {data,error}=await db.rpc(
+   "test_dcs_save_schedule_cells",
+   {
+    p_activity_id:ACTIVITY_ID,
+    p_version_id:currentVersionId
+   }
+  );
+
+  if(error) throw error;
+
+  if(!data||data.success!==true){
+   throw new Error(data?.message||"Schedule cells could not be saved.");
+  }
+
+  showMessage("versionMessage",
+   `${data.message||"Schedule cells saved successfully."}
+Inserted cells: ${data.inserted_cells}
+Gross collections: ${money(data.total_gross_collections)}
+Settlement discount: ${money(data.total_settlement_discount)}
+Cash received: ${money(data.total_cash_received)}`,
+   "info");
+
+  $("saveCellsButton").disabled=true;
+
+  await loadDashboard();
+  await loadLibrary();
+
+ }catch(err){
+  showMessage("versionMessage",
+   "Saving schedule cells failed: "+(err.message||String(err)),
+   "error");
+ }finally{
+  setBusy(button,false);
+ }
+}
+
+$("saveCellsButton").addEventListener("click",()=>{
+ if(!confirm("Save the calculated schedule cells to this draft version?")) return;
+ saveScheduleCells();
+});
+
+/* =====================================================
+   9. TEST LIBRARY
+===================================================== */
+
 async function loadLibrary(){
  const host=$("libraryContent");
- const {data:versions,error}=await db.from("test_dcs_activity_versions").select("id,activity_id,version_number,version_type,total_marks,is_approved,created_at").order("created_at",{ascending:false});
- if(error){host.textContent="Unable to load versions: "+error.message;return}
- if(!versions.length){host.textContent="No saved assessment versions found.";return}
- const {data:docs,error:docError}=await db.from("test_dcs_generated_documents").select("id,activity_id,version_id,document_type,document_title,document_format,is_final").order("created_at");
- if(docError){host.textContent="Unable to load documents: "+docError.message;return}
- host.innerHTML=versions.map(v=>`<div class="doc-section"><div class="row"><h3>Version ${v.version_number}</h3><span class="pill">${v.is_approved?"Approved":"Draft"}</span></div><p>${v.total_marks} marks · ${escapeHtml(v.version_type)}</p><div class="doc-actions">${docs.filter(d=>d.version_id===v.id).map(d=>`<button class="secondary" data-doc="${d.id}">${d.document_type==="question_paper"?"View Question Paper":"View Marking Guideline"}</button>`).join("")}</div></div>`).join("");
- host.querySelectorAll("[data-doc]").forEach(b=>b.addEventListener("click",()=>renderDocument(b.dataset.doc)));
+ host.textContent="Loading library…";
+
+ const {data:versions,error}=await db
+  .from("test_dcs_activity_versions")
+  .select("id,activity_id,version_number,version_type,total_marks,is_approved,created_at")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  host.textContent="Unable to load versions: "+error.message;
+  return;
+ }
+
+ if(!versions||!versions.length){
+  host.textContent="No saved assessment versions found.";
+  $("guidelineContent").textContent="No marking guidelines found.";
+  return;
+ }
+
+ const {data:docs,error:docError}=await db
+  .from("test_dcs_generated_documents")
+  .select("id,activity_id,version_id,document_type,document_title,document_format,is_final")
+  .order("created_at");
+
+ if(docError){
+  host.textContent="Unable to load documents: "+docError.message;
+  return;
+ }
+
+ host.innerHTML=versions.map(v=>`
+  <div class="doc-section">
+   <div class="row">
+    <h3>Version ${v.version_number}</h3>
+    <span class="pill">${v.is_approved?"Approved":"Draft"}</span>
+   </div>
+   <p>${v.total_marks} marks · ${escapeHtml(v.version_type)}</p>
+   <p class="small">Created: ${escapeHtml(v.created_at||"")}</p>
+   <div class="actions">
+    ${docs.filter(d=>d.version_id===v.id).map(d=>`
+     <button class="secondary" data-doc="${d.id}">
+      ${d.document_type==="question_paper"
+       ?"View Question Paper"
+       :"View Marking Guideline"}
+     </button>
+    `).join("")}
+   </div>
+  </div>
+ `).join("");
+
+ host.querySelectorAll("[data-doc]").forEach(b=>{
+  b.addEventListener("click",()=>renderDocument(b.dataset.doc));
+ });
+
  await loadGuidelines(docs);
 }
+
+/* =====================================================
+   10. MARKING GUIDELINES
+===================================================== */
+
 async function loadGuidelines(docs){
  const list=docs.filter(d=>d.document_type==="marking_guideline");
- $("guidelineContent").innerHTML=list.length?list.map(d=>`<div class="doc-section"><strong>${escapeHtml(d.document_title)}</strong><p>Version-linked document · ${d.is_final?"Final":"Draft"}</p><button class="secondary" data-guideline="${d.id}">Open marking guideline</button></div>`).join(""):"No marking guidelines found.";
- $("guidelineContent").querySelectorAll("[data-guideline]").forEach(b=>b.addEventListener("click",()=>renderDocument(b.dataset.guideline)));
+
+ $("guidelineContent").innerHTML=list.length
+  ?list.map(d=>`
+   <div class="doc-section">
+    <strong>${escapeHtml(d.document_title)}</strong>
+    <p>Version-linked document · ${d.is_final?"Final":"Draft"}</p>
+    <button class="secondary" data-guideline="${d.id}">
+     Open marking guideline
+    </button>
+   </div>
+  `).join("")
+  :"No marking guidelines found.";
+
+ $("guidelineContent").querySelectorAll("[data-guideline]").forEach(b=>{
+  b.addEventListener("click",()=>renderDocument(b.dataset.guideline));
+ });
 }
+
+/* =====================================================
+   11. OPEN GENERATED DOCUMENTS
+===================================================== */
+
 async function renderDocument(docId){
- const {data:doc,error}=await db.from("test_dcs_generated_documents").select("id,document_type,document_title,version_id").eq("id",docId).single();
- if(error){alert("Could not open document: "+error.message);return}
- const {data:sections,error:se}=await db.from("test_dcs_document_sections").select("section_number,section_type,section_title,section_content,marks_allocated").eq("document_id",docId).order("section_number");
- if(se){alert("Could not load document sections: "+se.message);return}
- const w=window.open("","_blank");if(!w){alert("Allow pop-ups to view this document.");return}
+ const {data:doc,error}=await db
+  .from("test_dcs_generated_documents")
+  .select("id,document_type,document_title,version_id")
+  .eq("id",docId)
+  .single();
+
+ if(error){
+  alert("Could not open document: "+error.message);
+  return;
+ }
+
+ const {data:sections,error:sectionError}=await db
+  .from("test_dcs_document_sections")
+  .select("section_number,section_type,section_title,section_content,marks_allocated")
+  .eq("document_id",docId)
+  .order("section_number");
+
+ if(sectionError){
+  alert("Could not load document sections: "+sectionError.message);
+  return;
+ }
+
+ const w=window.open("","_blank");
+
+ if(!w){
+  alert("Allow pop-ups to view this document.");
+  return;
+ }
+
  const body=sections.map(s=>renderSection(s,doc.document_type)).join("");
- w.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escapeHtml(doc.document_title)}</title><style>body{font-family:Arial,sans-serif;color:#202820;max-width:1000px;margin:30px auto;padding:20px;line-height:1.5}h1,h2,h3{color:#123b2b}section{border-bottom:1px solid #ddd;padding:15px 0}.muted{color:#68756d}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:600px}td,th{border:1px solid #bbb;padding:8px;text-align:left}th{background:#edf5ef}.blank{background:#f1f3f2;min-width:90px;height:28px}@media print{body{margin:0}}</style></head><body><h1>${escapeHtml(doc.document_title)}</h1><p class="muted">PowerPlay Accounting Assessment · Version 1 · ${doc.document_type==="question_paper"?"Question Paper":"Marking Guideline"}</p>${body}<script>window.onload=()=>{};<\/script></body></html>`);
+
+ w.document.write(`
+ <!doctype html>
+ <html><head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width">
+ <title>${escapeHtml(doc.document_title)}</title>
+ <style>
+ body{font-family:Arial,sans-serif;color:#202820;max-width:1000px;margin:30px auto;padding:20px;line-height:1.5}
+ h1,h2,h3{color:#123b2b}
+ section{border-bottom:1px solid #ddd;padding:15px 0}
+ table{border-collapse:collapse;width:100%;min-width:600px}
+ td,th{border:1px solid #bbb;padding:8px;text-align:left}
+ th{background:#edf5ef}
+ .table-wrap{overflow-x:auto}
+ .blank{background:#f1f3f2;min-width:90px;height:28px}
+ @media print{body{margin:0}}
+ </style>
+ </head><body>
+ <h1>${escapeHtml(doc.document_title)}</h1>
+ <p>PowerPlay Accounting Assessment</p>
+ ${body}
+ </body></html>
+ `);
+
  w.document.close();
 }
+
+/* =====================================================
+   12. DOCUMENT SECTION RENDERING
+===================================================== */
+
 function renderSection(s,type){
- const c=s.section_content||{};let out=`<section><h2>${escapeHtml(s.section_title||"Section "+s.section_number)}</h2>`;
- if(type==="question_paper"&&s.section_type==="instructions"){out+=list(c.instructions);out+=`<p>${escapeHtml(c.collection_description||"")}</p>`}
- else if(s.section_type==="sales_information"){out+=`<table><thead><tr><th>Month</th><th>Total sales</th><th>Cash sales %</th><th>Credit sales %</th></tr></thead><tbody>${(c.months||[]).map(m=>`<tr><td>${escapeHtml(m.month)}</td><td>${money(m.total_sales)}</td><td>${m.cash_sales_percentage}%</td><td>${m.credit_sales_percentage}%</td></tr>`).join("")}</tbody></table>`;out+=list(c.learner_calculations||[])}
- else if(s.section_type==="schedule_matrix"){out+=list(c.learner_instructions||[]);out+=renderSchedule(c)}
- else if(s.section_type==="marking_instructions"){out+=list(c.instructions||[])}
- else if(s.section_type==="calculation_answers"){out+=renderCalculations(c)}
- else if(s.section_type==="schedule_totals"){out+=renderTotals(c)}
- else{out+=`<pre>${escapeHtml(JSON.stringify(c,null,2))}</pre>`}
- if(s.marks_allocated)out+=`<p><strong>${s.marks_allocated} marks</strong></p>`;return out+"</section>";
+ const c=s.section_content||{};
+ let out=`<section><h2>${escapeHtml(s.section_title||"Section "+s.section_number)}</h2>`;
+
+ if(type==="question_paper"&&s.section_type==="instructions"){
+  out+=list(c.instructions);
+  out+=`<p>${escapeHtml(c.collection_description||"")}</p>`;
+ }
+
+ else if(s.section_type==="sales_information"){
+  out+=`
+   <table><thead><tr>
+    <th>Month</th><th>Total sales</th>
+    <th>Cash sales %</th><th>Credit sales %</th>
+   </tr></thead><tbody>
+   ${(c.months||[]).map(m=>`
+    <tr>
+     <td>${escapeHtml(m.month)}</td>
+     <td>${money(m.total_sales)}</td>
+     <td>${m.cash_sales_percentage}%</td>
+     <td>${m.credit_sales_percentage}%</td>
+    </tr>
+   `).join("")}
+   </tbody></table>
+  `;
+  out+=list(c.learner_calculations||[]);
+ }
+
+ else if(s.section_type==="schedule_matrix"){
+  out+=list(c.learner_instructions||[]);
+  out+=renderScheduleDocument(c);
+ }
+
+ else if(s.section_type==="marking_instructions"){
+  out+=list(c.instructions||[]);
+ }
+
+ else if(s.section_type==="calculation_answers"){
+  out+=renderCalculations(c);
+ }
+
+ else if(s.section_type==="transfer_answers"){
+  out+=renderTransfers(c);
+ }
+
+ else if(s.section_type==="schedule_totals"){
+  out+=renderTotals(c);
+ }
+
+ else{
+  out+=`<pre>${escapeHtml(JSON.stringify(c,null,2))}</pre>`;
+ }
+
+ if(s.marks_allocated){
+  out+=`<p><strong>${s.marks_allocated} marks</strong></p>`;
+ }
+
+ return out+"</section>";
 }
-function list(items){return items&&items.length?`<ul>${items.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul>`:""}
-function renderSchedule(c){
- const months=c.months||[];return `<div class="table-wrap"><table class="schedule"><thead><tr><th>Source month</th><th>Credit sales</th>${months.map(m=>`<th>${escapeHtml(m)}</th>`).join("")}<th>Write-off</th><th>Row total</th></tr></thead><tbody>${(c.rows||[]).map(r=>`<tr><td>${escapeHtml(r.source_month)}</td><td class="blank"></td>${months.map(m=>{const val=(r.collections||{})[m];return `<td class="${val==null?"blank":""}">${val==null?"":money(val)}</td>`}).join("")}<td>${money(r.write_off)}</td><td class="blank"></td></tr>`).join("")}</tbody><tfoot><tr><th>Monthly totals</th><td></td>${months.map(()=>`<td class="blank"></td>`).join("")}<td></td><td class="blank"></td></tr><tr><th colspan="${months.length+4}">Grand total</th><td class="blank"></td></tr></tfoot></table></div>`;
+
+function list(items){
+ return items&&items.length
+  ?`<ul>${items.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul>`
+  :"";
 }
+
+/* =====================================================
+   13. QUESTION PAPER SCHEDULE
+===================================================== */
+
+function renderScheduleDocument(c){
+ const months=c.months||[];
+
+ return `
+ <div class="table-wrap">
+ <table>
+ <thead><tr>
+  <th>Source month</th>
+  <th>Credit sales</th>
+  ${months.map(m=>`<th>${escapeHtml(m)}</th>`).join("")}
+  <th>Write-off</th>
+  <th>Row total</th>
+ </tr></thead>
+ <tbody>
+ ${(c.rows||[]).map(r=>`
+  <tr>
+   <td>${escapeHtml(r.source_month)}</td>
+   <td class="blank"></td>
+   ${months.map(m=>{
+    const val=(r.collections||{})[m];
+    return `<td class="${val==null?"blank":""}">${val==null?"":money(val)}</td>`;
+   }).join("")}
+   <td>${money(r.write_off)}</td>
+   <td class="blank"></td>
+  </tr>
+ `).join("")}
+ </tbody>
+ <tfoot>
+ <tr>
+  <th>Monthly totals</th><td></td>
+  ${months.map(()=>`<td class="blank"></td>`).join("")}
+  <td></td><td class="blank"></td>
+ </tr>
+ <tr>
+  <th colspan="${months.length+4}">Grand total</th>
+  <td class="blank"></td>
+ </tr>
+ </tfoot>
+ </table>
+ </div>
+ `;
+}
+
+/* =====================================================
+   14. CALCULATION ANSWERS
+===================================================== */
+
 function renderCalculations(c){
- return (c.calculations||[]).map(x=>`<div class="doc-section"><strong>${escapeHtml(x.month||`${x.source_month||""} → ${x.collection_month||""}`)}</strong><p>${escapeHtml(x.formula||x.calculation||"")}</p><p>${x.cash_received!=null?"Cash received: "+money(x.cash_received):x.collection_amount!=null?"Collection: "+money(x.collection_amount):"Cash sales: "+money(x.cash_sales)+" · Credit sales: "+money(x.credit_sales)}</p><small>${x.marks||0} marks</small></div>`).join("");
+ return (c.calculations||[]).map(x=>{
+  let description=x.month||
+   `${x.source_month||""} → ${x.collection_month||""}`;
+
+  let formula=x.formula||x.calculation||"";
+
+  let answer="";
+
+  if(x.cash_received!=null){
+   answer="Cash received: "+money(x.cash_received);
+  }else if(x.collection_amount!=null){
+   answer="Collection: "+money(x.collection_amount);
+  }else{
+   answer="Cash sales: "+money(x.cash_sales)+
+    " · Credit sales: "+money(x.credit_sales);
+  }
+
+  return `
+   <div class="doc-section">
+    <strong>${escapeHtml(description)}</strong>
+    <p>${escapeHtml(formula)}</p>
+    <p>${escapeHtml(answer)}</p>
+    <small>${escapeHtml(x.marks||0)} marks</small>
+   </div>
+  `;
+ }).join("");
 }
+
+/* =====================================================
+   15. TRANSFER ANSWERS
+===================================================== */
+
+function renderTransfers(c){
+ return `
+ <table>
+ <thead><tr><th>Source month</th><th>Credit sales</th></tr></thead>
+ <tbody>
+ ${(c.transfers||[]).map(x=>`
+  <tr>
+   <td>${escapeHtml(x.source_month)}</td>
+   <td>${money(x.credit_sales)}</td>
+  </tr>
+ `).join("")}
+ </tbody></table>
+ <p>${escapeHtml(c.instruction||"")}</p>
+ `;
+}
+
+/* =====================================================
+   16. SCHEDULE TOTALS
+===================================================== */
+
 function renderTotals(c){
- let out="<h3>Row totals</h3><table><tr><th>Source month</th><th>Gross collections</th><th>Discount</th><th>Cash received</th></tr>";
- out+=(c.row_totals||[]).map(x=>`<tr><td>${escapeHtml(x.source_month)}</td><td>${money(x.gross_collection)}</td><td>${money(x.discount)}</td><td>${money(x.cash_received)}</td></tr>`).join("");
- out+="</table><h3 style='margin-top:18px'>Monthly totals</h3><table><tr><th>Month</th><th>Gross</th><th>Discount</th><th>Cash received</th></tr>";
- out+=(c.monthly_totals||[]).map(x=>`<tr><td>${escapeHtml(x.month)}</td><td>${money(x.gross_collection)}</td><td>${money(x.discount)}</td><td>${money(x.cash_received)}</td></tr>`).join("");
- const g=c.grand_totals||{};return out+`</table><h3 style="margin-top:18px">Grand totals</h3><p>Gross collections: ${money(g.gross_collections)} · Discounts: ${money(g.settlement_discounts)} · Cash received: ${money(g.cash_received)}</p>`;
+ let out=`
+ <h3>Row totals</h3>
+ <table>
+ <tr><th>Source month</th><th>Gross collections</th>
+ <th>Discount</th><th>Cash received</th></tr>
+ `;
+
+ out+=(c.row_totals||[]).map(x=>`
+ <tr>
+  <td>${escapeHtml(x.source_month)}</td>
+  <td>${money(x.gross_collection)}</td>
+  <td>${money(x.discount)}</td>
+  <td>${money(x.cash_received)}</td>
+ </tr>
+ `).join("");
+
+ out+=`
+ </table>
+ <h3>Monthly totals</h3>
+ <table>
+ <tr><th>Month</th><th>Gross</th><th>Discount</th><th>Cash received</th></tr>
+ `;
+
+ out+=(c.monthly_totals||[]).map(x=>`
+ <tr>
+  <td>${escapeHtml(x.month)}</td>
+  <td>${money(x.gross_collection)}</td>
+  <td>${money(x.discount)}</td>
+  <td>${money(x.cash_received)}</td>
+ </tr>
+ `).join("");
+
+ const g=c.grand_totals||{};
+
+ return out+`
+ </table>
+ <h3>Grand totals</h3>
+ <p>Gross collections: ${money(g.gross_collections)}</p>
+ <p>Settlement discounts: ${money(g.settlement_discounts)}</p>
+ <p>Cash received: ${money(g.cash_received)}</p>
+ <p>Total write-offs: ${money(c.total_write_offs)}</p>
+ `;
 }
-async function initialise(){const {data,error}=await db.auth.getSession();if(error){$("loginMessage").textContent=error.message;$("loginMessage").className="error";return}if(data.session)await verifyAdmin(data.session.user)}
+
+/* =====================================================
+   17. APPLICATION INITIALISATION
+===================================================== */
+
+async function initialise(){
+ try{
+  const {data,error}=await db.auth.getSession();
+
+  if(error) throw error;
+
+  if(data.session){
+   await verifyAdmin(data.session.user);
+  }else{
+   showLogin();
+  }
+
+ }catch(err){
+  $("loginMessage").textContent=err.message||String(err);
+  $("loginMessage").className="error";
+  showLogin();
+ }
+}
+
 initialise();
+
 </script>
 </body>
 </html>
