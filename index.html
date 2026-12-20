@@ -317,6 +317,7 @@ let latestPreview = null;
 let markingAllocationsChecked = false;
 let documentGenerationValidated = false;
 let generationInProgress = false;
+let activeGenerationType = null;
 
 const $ = id => document.getElementById(id);
 
@@ -987,8 +988,11 @@ renderMarkingAllocations();
 
 function updateGenerationButtons(){
  const enabled=documentGenerationValidated&&!generationInProgress;
- $("generateQuestionPaperButton").disabled=!enabled;
- $("generateMarkingGuidelineButton").disabled=!enabled;
+ const questionExists=$("generateQuestionPaperButton").dataset.generated==="true";
+ const guidelineExists=$("generateMarkingGuidelineButton").dataset.generated==="true";
+
+ $("generateQuestionPaperButton").disabled=!enabled||questionExists;
+ $("generateMarkingGuidelineButton").disabled=!enabled||guidelineExists;
 }
 
 async function validateDocumentGeneration(){
@@ -1074,11 +1078,6 @@ $("validateDocumentsButton").addEventListener("click",validateDocumentGeneration
 
 /* 11. DOCUMENT GENERATION DATA AND CALCULATIONS */
 
-/*
- Version 4 is read through the protected generation RPC.
- The schedule-cell amounts are the authoritative saved answers.
-*/
-
 function buildGenerationData(raw){
  const monthlyInputs=raw?.monthly_inputs||[];
  const cells=raw?.schedule_cells||[];
@@ -1112,10 +1111,25 @@ function buildGenerationData(raw){
  const rows=months.map(m=>{
   const rowCells=cells.filter(c=>c.source_month===m.date);
   const collectionMap={};
+  const shadedMonths={};
 
   rowCells.forEach(c=>{
    if(c.cell_type==="write_off") return;
-   collectionMap[monthName(c.collection_month)]=Number(c.gross_collection);
+
+   const key=monthName(c.collection_month);
+
+   /*
+    IMPORTANT:
+    Only display a schedule amount when the database explicitly
+    identifies it as supplied to the learner.
+   */
+   if(c.is_given_to_learner===true){
+    collectionMap[key]=Number(c.gross_collection);
+   }else{
+    collectionMap[key]=null;
+   }
+
+   shadedMonths[key]=c.is_shaded===true;
   });
 
   const writeOffCell=rowCells.find(c=>c.cell_type==="write_off");
@@ -1125,7 +1139,11 @@ function buildGenerationData(raw){
    source_date:m.date,
    credit_sales:m.credit_sales,
    collections:collectionMap,
-   write_off:Number(writeOffCell?.expected_value||writeOffCell?.gross_collection||0),
+   shaded_months:shadedMonths,
+   write_off:writeOffCell?.is_given_to_learner===true
+    ?Number(writeOffCell.expected_value||writeOffCell.gross_collection||0)
+    :null,
+   write_off_shaded:writeOffCell?.is_shaded===true,
    cells:rowCells
   };
  });
@@ -1166,17 +1184,20 @@ function buildGenerationData(raw){
 
  months.forEach(m=>{
   const currentCell=cells.find(c=>
-   c.source_month===m.date&&c.collection_percentage===45
+   c.source_month===m.date&&Number(c.collection_percentage)===45
   );
 
   const followingCell=cells.find(c=>
-   c.source_month===m.date&&c.collection_percentage===35
+   c.source_month===m.date&&Number(c.collection_percentage)===35
   );
 
   if(currentCell){
    const gross=Number(currentCell.gross_collection);
    const discount=Number(currentCell.discount_amount);
    const cash=Number(currentCell.cash_received);
+
+   const cellSteps=steps.filter(s=>s.schedule_cell_id===currentCell.id)
+    .sort((a,b)=>Number(a.step_number)-Number(b.step_number));
 
    currentCalculations.push({
     source_month:m.month,
@@ -1189,11 +1210,15 @@ function buildGenerationData(raw){
     formula:`${m.credit_sales.toFixed(2)} × 45 ÷ 100`,
     discount_formula:`${gross.toFixed(2)} × 5 ÷ 100`,
     final_formula:`${gross.toFixed(2)} − ${discount.toFixed(2)}`,
+    stored_steps:cellSteps,
     marks:2
    });
   }
 
   if(followingCell){
+   const cellSteps=steps.filter(s=>s.schedule_cell_id===followingCell.id)
+    .sort((a,b)=>Number(a.step_number)-Number(b.step_number));
+
    followingCalculations.push({
     source_month:m.month,
     collection_month:monthName(followingCell.collection_month),
@@ -1201,6 +1226,7 @@ function buildGenerationData(raw){
     percentage:35,
     collection_amount:Number(followingCell.cash_received),
     formula:`${m.credit_sales.toFixed(2)} × 35 ÷ 100`,
+    stored_steps:cellSteps,
     marks:2
    });
   }
@@ -1281,13 +1307,15 @@ function buildQuestionPaper(data){
    rows:data.rows.map(r=>({
     source_month:r.source_month,
     collections:r.collections,
-    write_off:r.write_off
+    shaded_months:r.shaded_months,
+    write_off:r.write_off,
+    write_off_shaded:r.write_off_shaded
    })),
    learner_instructions:[
     "Complete the missing credit sales and collection amounts.",
     "Calculate the settlement discount and cash received.",
     "Calculate the monthly totals and the grand totals.",
-    "The shaded or pre-entered amounts must be retained where supplied."
+    "Only amounts supplied in the question are pre-entered in the schedule."
    ]
   },
   target_marks:20
@@ -1324,14 +1352,17 @@ function buildMarkingGuideline(data){
    formula:x.formula,
    answer:"Gross collection: "+money(x.gross_collection),
    marks:1,
-   explanation:"Calculate 45% of credit sales."
+   explanation:"Calculate 45% of credit sales.",
+   stored_steps:x.stored_steps
   });
   currentAnswers.push({
    month:x.source_month+" – settlement discount",
    formula:x.discount_formula,
    answer:"Discount: "+money(x.discount)+"; cash received: "+money(x.cash_received),
    marks:1,
-   explanation:"Deduct the 5% settlement discount from the gross collection."
+   explanation:"Deduct the 5% settlement discount from the gross collection.",
+   final_formula:x.final_formula,
+   stored_steps:x.stored_steps
   });
  });
 
@@ -1342,7 +1373,8 @@ function buildMarkingGuideline(data){
    formula:x.formula,
    answer:"Collection: "+money(x.collection_amount),
    marks:2,
-   explanation:"Calculate 35% of the credit sales for the source month."
+   explanation:"Calculate 35% of the credit sales for the source month.",
+   stored_steps:x.stored_steps
   });
  });
 
@@ -1441,13 +1473,6 @@ async function callGenerationRpc(name,args){
 }
 
 async function prepareGeneration(){
- /*
- First generation uses generation_prepare.
- If the other document already exists, this function's can_generate
- may be false because the database counts all documents. In that case,
- the version is checked directly and the duplicate type is checked separately.
- */
-
  const existing=await getExistingDocuments();
 
  const duplicate=existing.some(d=>
@@ -1478,10 +1503,6 @@ async function prepareGeneration(){
    throw new Error("The database did not authorise generation: "+JSON.stringify(prepared));
   }
  }else{
-  /*
-   The other document exists. Verify the selected draft version directly
-   so that the second document can be generated independently.
-  */
   const validation=await callGenerationRpc(
    "test_dcs_validate_document_generation",
    {
@@ -1516,8 +1537,6 @@ async function prepareGeneration(){
  );
 }
 
-let activeGenerationType=null;
-
 async function createDocumentSection(documentId,number,type,title,content,marks){
  return await callGenerationRpc(
   "test_dcs_add_document_section",
@@ -1543,11 +1562,14 @@ async function finishGeneratedDocument(documentId,content){
 }
 
 
-/* 14. GENERATE QUESTION PAPER */
+/* 14. GENERATE QUESTION PAPER AND MARKING GUIDELINE */
 
 async function generateQuestionPaper(){
- activeGenerationType="question_paper";
  await generateDocument("question_paper");
+}
+
+async function generateMarkingGuideline(){
+ await generateDocument("marking_guideline");
 }
 
 async function generateDocument(documentType){
@@ -1732,11 +1754,6 @@ async function generateDocument(documentType){
 
 $("generateQuestionPaperButton").addEventListener("click",generateQuestionPaper);
 $("generateMarkingGuidelineButton").addEventListener("click",generateMarkingGuideline);
-
-async function generateMarkingGuideline(){
- activeGenerationType="marking_guideline";
- await generateDocument("marking_guideline");
-}
 
 
 /* 15. TEST LIBRARY */
@@ -1956,9 +1973,11 @@ function renderScheduleDocument(c){
    <td class="blank"></td>
    ${months.map(m=>{
     const val=(r.collections||{})[m];
-    return `<td class="${val==null?"blank":""}">${val==null?"":money(val)}</td>`;
+    const shaded=(r.shaded_months||{})[m]===true;
+    const visible=val!==null&&val!==undefined;
+    return `<td class="${visible?(shaded?"blank":""):"blank"}">${visible?money(val):""}</td>`;
    }).join("")}
-   <td>${money(r.write_off)}</td>
+   <td class="${r.write_off!==null&&r.write_off!==undefined?(r.write_off_shaded?"blank":""):"blank"}">${r.write_off!==null&&r.write_off!==undefined?money(r.write_off):""}</td>
    <td class="blank"></td>
   </tr>`).join("")}
  </tbody>
@@ -1988,6 +2007,7 @@ function renderCalculations(c){
      <p class="formula">${escapeHtml(x.formula||"")}</p>
      <p>${escapeHtml(x.answer||"")}</p>
      ${x.explanation?`<p>${escapeHtml(x.explanation)}</p>`:""}
+     ${x.final_formula?`<p class="formula">Cash received: ${escapeHtml(x.final_formula)}</p>`:""}
      <small>${escapeHtml(x.marks||0)} mark(s)</small>
     </div>`;
   });
