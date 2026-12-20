@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -173,7 +172,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8f6;padding:12px;
       <button class="secondary" id="saveCellsButton" disabled>Save Schedule Cells</button>
      </div>
      <div id="versionMessage" class="message"></div>
-     <div id="versionInfo" class="notice">No version selected in this session.</div>
+     <div id="versionInfo" class="notice">Version 4 is selected.</div>
     </div>
 
     <div class="panel">
@@ -192,6 +191,31 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8f6;padding:12px;
       </button>
      </div>
      <div id="markingApprovalMessage" class="message"></div>
+    </div>
+
+    <!-- NEW DOCUMENT GENERATION VALIDATION PANEL -->
+    <div class="panel">
+     <h3>Document Generation Validation</h3>
+     <p class="muted small">
+      Validate the selected assessment version before generating the learner
+      question paper and detailed marking guideline. This check runs through
+      your authenticated administrator session.
+     </p>
+
+     <div class="notice" id="documentValidationInfo">
+      Selected assessment: Mark Validation Test<br>
+      Selected version: Version 4<br>
+      Version ID: 8015bf3c-ac6e-4db5-84be-28420a72cba8
+     </div>
+
+     <div class="actions">
+      <button class="primary" id="validateDocumentsButton">
+       Validate Document Generation
+      </button>
+     </div>
+
+     <div id="documentValidationMessage" class="message"></div>
+     <div id="documentValidationResult"></div>
     </div>
    </section>
 
@@ -256,9 +280,15 @@ const db = window.supabase.createClient(
 const ACTIVITY_ID =
  "95b35a60-c676-434e-94cc-fda924ebf1b2";
 
+/* Existing Version 4 */
+const INITIAL_VERSION_ID =
+ "8015bf3c-ac6e-4db5-84be-28420a72cba8";
+
+const INITIAL_VERSION_NUMBER = 4;
+
 let currentUser = null;
-let currentVersionId = null;
-let currentVersionNumber = null;
+let currentVersionId = INITIAL_VERSION_ID;
+let currentVersionNumber = INITIAL_VERSION_NUMBER;
 let latestPreview = null;
 let markingAllocationsChecked = false;
 
@@ -329,14 +359,14 @@ document.querySelectorAll(".nav-button").forEach(b=>{
 
 function showLogin(){
  currentUser=null;
- currentVersionId=null;
- currentVersionNumber=null;
+ currentVersionId=INITIAL_VERSION_ID;
+ currentVersionNumber=INITIAL_VERSION_NUMBER;
  latestPreview=null;
  markingAllocationsChecked=false;
  $("appScreen").style.display="none";
  $("loginScreen").style.display="flex";
  $("password").value="";
- $("settingsVersion").textContent="None";
+ $("settingsVersion").textContent=INITIAL_VERSION_ID;
  $("approveMarkingButton").disabled=true;
 }
 
@@ -367,6 +397,13 @@ async function verifyAdmin(user){
  $("appScreen").style.display="block";
  $("adminEmail").textContent=user.email||"Administrator";
  $("settingsActivity").textContent=ACTIVITY_ID;
+ $("settingsVersion").textContent=currentVersionId;
+
+ $("versionInfo").innerHTML=`
+  <strong>Selected draft version</strong>
+  <p>Version number: ${currentVersionNumber}</p>
+  <p>Version ID: ${escapeHtml(currentVersionId)}</p>
+  <p>Approval status: Draft / Not approved</p>`;
 
  await loadApplicationData();
  return true;
@@ -644,11 +681,6 @@ $("saveCellsButton").addEventListener("click",()=>{
 
 /* 9. MARKING ALLOCATION APPROVAL */
 
-/*
- Each CALC_STEP rule is worth 2 marks.
- Three CALC_STEP rules therefore allocate 6 marks.
-*/
-
 const MARKING_ALLOCATIONS=[
  {
   code:"DCS006",
@@ -738,8 +770,6 @@ async function checkMarkingAllocations(){
   if(!sessionData.session) throw new Error("Your administrator session has expired. Please sign in again.");
 
   for(const allocation of MARKING_ALLOCATIONS){
-
-   /* Send a fresh copy of the complete rule array. */
    const submittedRules=[...allocation.rules];
 
    const {data,error}=await db.rpc("test_dcs_propose_marking_allocation",{
@@ -756,10 +786,7 @@ async function checkMarkingAllocations(){
    if(!rpcIsValid(data)){
     results.push({code:allocation.code,status:"Validation failed"});
     renderMarkingAllocations(results);
-    throw new Error(
-     allocation.code+" did not pass validation. "+
-     JSON.stringify(data)
-    );
+    throw new Error(allocation.code+" did not pass validation. "+JSON.stringify(data));
    }
 
    const proposed=Number(data.proposed_marks);
@@ -769,24 +796,13 @@ async function checkMarkingAllocations(){
    if(proposed!==allocation.marks||selected!==allocation.marks){
     results.push({code:allocation.code,status:"Mark mismatch"});
     renderMarkingAllocations(results);
-    throw new Error(
-     allocation.code+" has an unexpected mark allocation. "+
-     "Expected "+allocation.marks+
-     ", proposed "+proposed+
-     ", selected "+selected+"."
-    );
+    throw new Error(allocation.code+" has an unexpected mark allocation. Expected "+allocation.marks+", proposed "+proposed+", selected "+selected+".");
    }
 
-   if(
-    allocation.rules.length===3 &&
-    calculationCount!==3
-   ){
+   if(allocation.rules.length===3&&calculationCount!==3){
     results.push({code:allocation.code,status:"Calculation count mismatch"});
     renderMarkingAllocations(results);
-    throw new Error(
-     allocation.code+" must contain three separate calculation allocations. "+
-     "The database returned "+calculationCount+"."
-    );
+    throw new Error(allocation.code+" must contain three separate calculation allocations. The database returned "+calculationCount+".");
    }
 
    results.push({code:allocation.code,status:"Valid"});
@@ -796,21 +812,14 @@ async function checkMarkingAllocations(){
   markingAllocationsChecked=true;
   approveButton.disabled=false;
 
-  showMessage(
-   "markingApprovalMessage",
-   "All five marking allocations passed validation. "+
-   "The total is 20/20 marks. You can now approve the allocations.",
-   "info"
-  );
+  showMessage("markingApprovalMessage",
+   "All five marking allocations passed validation. The total is 20/20 marks. You can now approve the allocations.",
+   "info");
 
  }catch(err){
   markingAllocationsChecked=false;
   approveButton.disabled=true;
-  showMessage(
-   "markingApprovalMessage",
-   "Allocation check failed: "+(err.message||String(err)),
-   "error"
-  );
+  showMessage("markingApprovalMessage","Allocation check failed: "+(err.message||String(err)),"error");
  }finally{
   setBusy(button,false);
  }
@@ -919,7 +928,137 @@ $("approveMarkingButton").addEventListener("click",approveAllMarkingAllocations)
 renderMarkingAllocations();
 
 
-/* 10. TEST LIBRARY */
+/* 10. DOCUMENT GENERATION VALIDATION */
+
+/*
+ This calls the existing protected database function.
+ It must be called from an authenticated administrator session.
+ Do not run this protected function from the Supabase SQL Editor.
+*/
+
+async function validateDocumentGeneration(){
+ const button=$("validateDocumentsButton");
+
+ if(!currentUser){
+  showMessage(
+   "documentValidationMessage",
+   "You must be signed in as an administrator before running this validation.",
+   "error"
+  );
+  return;
+ }
+
+ if(!currentVersionId){
+  showMessage(
+   "documentValidationMessage",
+   "No assessment version is selected. Select or create a draft version first.",
+   "warning"
+  );
+  return;
+ }
+
+ if(!confirm(
+  "Validate document generation for this assessment?\n\n"+
+  "Assessment ID: "+ACTIVITY_ID+"\n"+
+  "Version: "+currentVersionNumber+"\n\n"+
+  "This will check whether the selected draft version is ready for document generation. It will not generate documents."
+ )) return;
+
+ setBusy(button,true,"Validating document generation…");
+ clearMessage("documentValidationMessage");
+ $("documentValidationResult").innerHTML=
+  '<div class="notice">Checking administrator session and validating the selected version…</div>';
+
+ try{
+  const {data:sessionData,error:sessionError}=await db.auth.getSession();
+
+  if(sessionError) throw sessionError;
+
+  if(!sessionData.session){
+   throw new Error("Your administrator session has expired. Please sign in again.");
+  }
+
+  if(sessionData.session.user.id!==currentUser.id){
+   throw new Error("The active session does not match the verified administrator account. Please sign in again.");
+  }
+
+  const {data,error}=await db.rpc(
+   "test_dcs_validate_document_generation",
+   {
+    p_activity_id:ACTIVITY_ID,
+    p_version_id:currentVersionId
+   }
+  );
+
+  if(error) throw error;
+
+  if(data===null||data===undefined){
+   throw new Error("The database returned an empty validation response.");
+  }
+
+  const passed=
+   data.success===true||
+   data.valid===true||
+   data.ready_to_generate===true;
+
+  const failed=
+   data.success===false||
+   data.valid===false||
+   data.ready_to_generate===false;
+
+  if(passed){
+   showMessage(
+    "documentValidationMessage",
+    "Document generation validation passed. Review the database response below before proceeding.",
+    "info"
+   );
+  }else if(failed){
+   showMessage(
+    "documentValidationMessage",
+    "Document generation validation returned a failure or outstanding requirements. Review the database response below.",
+    "warning"
+   );
+  }else{
+   showMessage(
+    "documentValidationMessage",
+    "The validation function completed. Its response does not contain a recognised pass/fail field, so inspect the full result below.",
+    "warning"
+   );
+  }
+
+  $("documentValidationResult").innerHTML=`
+   <div class="doc-section">
+    <strong>Validation response</strong>
+    <p>Assessment ID: ${escapeHtml(ACTIVITY_ID)}</p>
+    <p>Version number: ${escapeHtml(currentVersionNumber)}</p>
+    <p>Version ID: ${escapeHtml(currentVersionId)}</p>
+    <pre>${escapeHtml(JSON.stringify(data,null,2))}</pre>
+   </div>`;
+
+ }catch(err){
+  showMessage(
+   "documentValidationMessage",
+   "Document generation validation failed: "+(err.message||String(err)),
+   "error"
+  );
+
+  $("documentValidationResult").innerHTML=`
+   <div class="doc-section">
+    <strong>Validation could not be completed.</strong>
+    <p class="small">No document generation was attempted.</p>
+   </div>`;
+ }finally{
+  setBusy(button,false);
+ }
+}
+
+$("validateDocumentsButton").addEventListener(
+ "click",
+ validateDocumentGeneration
+);
+
+
+/* 11. TEST LIBRARY */
 
 async function loadLibrary(){
  const host=$("libraryContent");
@@ -975,7 +1114,7 @@ async function loadLibrary(){
 }
 
 
-/* 11. MARKING GUIDELINES */
+/* 12. MARKING GUIDELINES */
 
 async function loadGuidelines(docs){
  const list=docs.filter(d=>d.document_type==="marking_guideline");
@@ -995,7 +1134,7 @@ async function loadGuidelines(docs){
 }
 
 
-/* 12. OPEN GENERATED DOCUMENTS */
+/* 13. OPEN GENERATED DOCUMENTS */
 
 async function renderDocument(docId){
  const {data:doc,error}=await db
@@ -1053,7 +1192,7 @@ async function renderDocument(docId){
 }
 
 
-/* 13. DOCUMENT SECTION RENDERING */
+/* 14. DOCUMENT SECTION RENDERING */
 
 function renderSection(s,type){
  const c=s.section_content||{};
@@ -1109,7 +1248,7 @@ function list(items){
 }
 
 
-/* 14. QUESTION PAPER SCHEDULE */
+/* 15. QUESTION PAPER SCHEDULE */
 
 function renderScheduleDocument(c){
  const months=c.months||[];
@@ -1143,7 +1282,7 @@ function renderScheduleDocument(c){
 }
 
 
-/* 15. CALCULATION ANSWERS */
+/* 16. CALCULATION ANSWERS */
 
 function renderCalculations(c){
  return (c.calculations||[]).map(x=>{
@@ -1170,7 +1309,7 @@ function renderCalculations(c){
 }
 
 
-/* 16. TRANSFER ANSWERS */
+/* 17. TRANSFER ANSWERS */
 
 function renderTransfers(c){
  return `
@@ -1184,7 +1323,7 @@ function renderTransfers(c){
 }
 
 
-/* 17. SCHEDULE TOTALS */
+/* 18. SCHEDULE TOTALS */
 
 function renderTotals(c){
  let out=`
@@ -1223,7 +1362,7 @@ function renderTotals(c){
 }
 
 
-/* 18. APPLICATION INITIALISATION */
+/* 19. APPLICATION INITIALISATION */
 
 async function initialise(){
  try{
@@ -1246,5 +1385,4 @@ initialise();
 
 </script>
 </body>
-</html>
- 
+</html> 
