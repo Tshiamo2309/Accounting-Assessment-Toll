@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -140,7 +139,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8f6;padding:12px;
  <button class="nav-button" data-page="generator">Test Generator</button>
  <button class="nav-button" data-page="databases">Question Databases</button>
  <button class="nav-button" data-page="library">Test Library</button>
- <button class="nav-button" data-page="guidelines">Marking Guidelines</button>
  <button class="nav-button" data-page="settings">Settings</button>
 </aside>
 
@@ -166,7 +164,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8f6;padding:12px;
 
 <section id="generator" class="page">
  <h1>Test Generator</h1>
- <p class="subtitle">Create an assessment, select components and generate its documents.</p>
+ <p class="subtitle">Create an assessment, select components and generate the learner question paper.</p>
 
  <div class="panel">
   <div class="row">
@@ -305,44 +303,28 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8f6;padding:12px;
 
  <div class="panel">
   <h3>Document generation</h3>
-  <p class="small muted">Generate the learner question paper and detailed marking guideline for the selected assessment version.</p>
+  <p class="small muted">Generate the learner question paper for the selected assessment version.</p>
   <div class="notice" id="documentValidationInfo">Validate the selected version before generating documents.</div>
   <div class="actions">
    <button class="primary" id="validateDocumentsButton">Validate Document Generation</button>
+   <button class="primary" id="generateQuestionPaperButton" disabled>Generate Learner Question Paper</button>
   </div>
-  <div id="documentValidationMessage" class="message"></div>
-  <div id="documentValidationResult"></div>
-
-  <div class="generation-card">
-   <h4>Learner Question Paper</h4>
-   <p class="small muted">Contains the selected assessment information, instructions and learner schedule.</p>
-   <button class="primary" id="generateQuestionPaperButton" disabled>Generate Question Paper</button>
-   <div id="questionPaperGenerationMessage" class="message"></div>
-  </div>
-
-  <div class="generation-card">
-   <h4>Detailed Marking Guideline</h4>
-   <p class="small muted">Contains the selected components, calculation information, schedule answers and mark allocations.</p>
-   <button class="primary" id="generateMarkingGuidelineButton" disabled>Generate Detailed Marking Guideline</button>
-   <div id="markingGuidelineGenerationMessage" class="message"></div>
-  </div>
+  <div id="generationMessage" class="message"></div>
   <div id="generationStatus" class="notice">Validate document generation before proceeding.</div>
+  <div id="generatedDocumentContent"></div>
  </div>
 </section>
 
 <section id="databases" class="page">
  <h1>Question Databases</h1>
- <p class="subtitle">Assessment component and rule database</p>
+ <p class="subtitle">Manage the active question components and generation rules.</p>
  <div class="panel">
-  <div class="row">
-   <h3>DCS Component Catalogue</h3>
-   <button class="secondary" id="reloadCatalogueButton">Refresh Catalogue</button>
-  </div>
-  <div id="catalogueContent" class="notice">Loading component catalogue…</div>
+  <h3>Active components</h3>
+  <div id="catalogueContent" class="table-wrap">Loading catalogue…</div>
  </div>
  <div class="panel">
-  <h3>Database rules</h3>
-  <div id="rulesContent" class="notice">Loading dependencies and conflicts…</div>
+  <h3>Dependencies and conflicts</h3>
+  <div id="rulesContent">Loading rules…</div>
  </div>
 </section>
 
@@ -353,11 +335,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8f6;padding:12px;
  <div id="libraryContent" class="panel">Loading library…</div>
 </section>
 
-<section id="guidelines" class="page">
- <h1>Marking Guidelines</h1>
- <p class="subtitle">Stored marking guideline documents</p>
- <div id="guidelineContent" class="panel">Loading marking guidelines…</div>
-</section>
 
 <section id="settings" class="page">
  <h1>Settings</h1>
@@ -379,7 +356,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8f6;padding:12px;
 
 <script>
 "use strict";
-
+ 
 /* -------------------------------------------------------
    SUPABASE CONNECTION
 ------------------------------------------------------- */
@@ -486,7 +463,6 @@ function resetVersionState(){
  $("versionInfo").textContent="No version selected.";
  $("saveCellsButton").disabled=true;
  $("generateQuestionPaperButton").disabled=true;
- $("generateMarkingGuidelineButton").disabled=true;
  $("scheduleCellsContent").textContent="Create a version and save its schedule cells first.";
  $("previewContent").textContent="Select Preview Schedule to inspect the schedule.";
  $("documentValidationInfo").textContent="Validate the selected version before generating documents.";
@@ -631,8 +607,7 @@ function renderRules(){
  <div class="table-wrap"><table><thead><tr><th>Component</th><th>Conflicting component</th><th>Scope</th><th>Reason</th></tr></thead><tbody>${conHtml||"<tr><td colspan='4'>No conflict rules.</td></tr>"}</tbody></table></div>
  <p class="small muted">Active generation rules: ${generationRules.length} · Active calculation rules: ${calculationRules.length}</p>`;
 }
-
-/* -------------------------------------------------------
+ /* -------------------------------------------------------
    ASSESSMENTS
 ------------------------------------------------------- */
 async function loadAssessments(){
@@ -943,8 +918,8 @@ function getFinancialSettings(){
   write_off_percentage:Number($("writeOffPercentage").value),
   settlement_discount_percentage:Number($("discountPercentage").value)
  };
-}
-function validateFinancialSettings(){
+ }
+ function validateFinancialSettings(){
  const x=getFinancialSettings();
  if(!x.first_month)throw new Error("Select the first assessment month.");
  if(x.month_count<1||x.month_count>24)throw new Error("Assessment months must be between 1 and 24.");
@@ -1244,7 +1219,6 @@ async function createVersion(){
  <p class="small">${escapeHtml(currentVersionId)}</p>`;
  $("saveCellsButton").disabled=false;
  $("generateQuestionPaperButton").disabled=true;
- $("generateMarkingGuidelineButton").disabled=true;
  showMessage("versionMessage",data.message||"Draft version created successfully.","info");
  await loadDashboard();
  await loadLibrary();
@@ -1253,7 +1227,7 @@ $("createVersionButton").addEventListener("click",async()=>{
  const b=$("createVersionButton");
  setBusy(b,true,"Creating version…");
  clearMessage("versionMessage");
- try{
+  try{
   if(!confirm("Create a new draft version for this assessment?"))return;
   await saveComponentSelection();
   await saveMonthlyInputs();
@@ -1374,16 +1348,11 @@ async function refreshExistingDocumentStatus(){
  try{
   const docs=await getExistingDocuments();
   const q=docs.some(d=>d.document_type==="question_paper");
-  const g=docs.some(d=>d.document_type==="marking_guideline");
   $("generateQuestionPaperButton").textContent=q?"Question Paper Already Generated":"Generate Question Paper";
-  $("generateMarkingGuidelineButton").textContent=g?"Marking Guideline Already Generated":"Generate Detailed Marking Guideline";
   $("generateQuestionPaperButton").dataset.generated=String(q);
-  $("generateMarkingGuidelineButton").dataset.generated=String(g);
-  $("generationStatus").textContent=q&&g?
-   "Both documents have been generated and are stored in the Test Library.":
-   q?"The question paper is stored. The marking guideline can still be generated.":
-   g?"The marking guideline is stored. The question paper can still be generated.":
-   "No documents have been generated for this version.";
+  $("generationStatus").textContent=q?
+   "The learner question paper is stored in the Test Library.":
+   "No learner question paper has been generated for this version.";
   updateGenerationButtons();
  }catch(err){
   $("generationStatus").textContent="Could not check existing documents: "+err.message;
@@ -1392,7 +1361,6 @@ async function refreshExistingDocumentStatus(){
 function updateGenerationButtons(){
  const enabled=documentGenerationValidated&&!generationInProgress;
  $("generateQuestionPaperButton").disabled=!enabled||$("generateQuestionPaperButton").dataset.generated==="true";
- $("generateMarkingGuidelineButton").disabled=!enabled||$("generateMarkingGuidelineButton").dataset.generated==="true";
 }
 async function callGenerationRpc(name,args){
  const {data,error}=await db.rpc(name,args);
@@ -1554,7 +1522,7 @@ function buildQuestionPaper(d){
   },
   selected_components:d.components.map(c=>({
    code:c.code,name:c.name,description:c.description,
-   category:c.category,marks:c.selected_marks
+   category:c.category
   })),
   schedule_matrix:{
    months:d.months,
@@ -1570,53 +1538,9 @@ function buildQuestionPaper(d){
     "Complete the relevant totals where required."
    ]
   },
-  target_marks:d.targetMarks,
-  selected_component_marks:d.selectedMarks
  };
-}
-function buildMarkingGuideline(d){
- const componentAnswers=d.components.map(c=>({
-  code:c.code,
-  name:c.name,
-  description:c.description,
-  category:c.category,
-  component_type:c.component_type,
-  marks:c.selected_marks,
-  selected_settings:c.selected_settings
- }));
- return{
-  assessment_title:currentActivity.activity_name,
-  instructions:[
-   "Award marks according to the selected assessment components.",
-   "Accept equivalent correct methods where appropriate.",
-   "Apply consequential marking where appropriate.",
-   "Allow for minor rounding differences where the method is correct."
-  ],
-  selected_component_answers:componentAnswers,
-  monthly_sales_calculations:d.monthlyInputs.map(m=>({
-   month:m.month,
-   total_sales:m.total_sales,
-   cash_sales_percentage:m.cash_sales_percentage,
-   credit_sales_percentage:m.credit_sales_percentage,
-   cash_sales:m.cash_sales,
-   credit_sales:m.credit_sales,
-   cash_sales_formula:`${m.total_sales} × ${m.cash_sales_percentage}%`,
-   credit_sales_formula:`${m.total_sales} × ${m.credit_sales_percentage}%`
-  })),
-  schedule_answers:{
-   rows:d.rowTotals,
-   monthly_totals:d.monthlyTotals,
-   grand_totals:d.grandTotals,
-   write_offs:d.totalWriteOffs,
-   cells:d.cells
-  },
-  calculation_steps:d.steps,
-  total_marks:d.selectedMarks,
-  target_marks:d.targetMarks
- };
-}
-
-/* -------------------------------------------------------
+    }
+ /* -------------------------------------------------------
    DOCUMENT GENERATION
 ------------------------------------------------------- */
 async function prepareGeneration(){
@@ -1658,86 +1582,55 @@ async function finishGeneratedDocument(id,content){
   p_document_id:id,p_document_content:content
  });
 }
-async function generateDocument(documentType){
- if(!documentGenerationValidated)
-  throw new Error("Validate document generation first.");
+async function generateQuestionPaperDocument(){
+ if(!documentGenerationValidated)throw new Error("Validate document generation first.");
  if(generationInProgress)return;
- const isQ=documentType==="question_paper";
- const button=$(isQ?"generateQuestionPaperButton":"generateMarkingGuidelineButton");
- const messageId=isQ?"questionPaperGenerationMessage":"markingGuidelineGenerationMessage";
- if(button.dataset.generated==="true")
-  throw new Error("This document already exists. Open it from the Test Library.");
- if(!confirm(`Generate the ${isQ?"Learner Question Paper":"Detailed Marking Guideline"} for ${currentActivity.activity_name}, Version ${currentVersionNumber}?`))return;
-
+ const button=$("generateQuestionPaperButton");
+ const messageId="questionPaperGenerationMessage";
+ if(button.dataset.generated==="true")throw new Error("This question paper already exists. Open it from the Test Library.");
+ if(!confirm(`Generate the Learner Question Paper for ${currentActivity.activity_name}, Version ${currentVersionNumber}?`))return;
  generationInProgress=true;
  updateGenerationButtons();
- setBusy(button,true,"Generating document…");
+ setBusy(button,true,"Generating question paper…");
  clearMessage(messageId);
  let documentId=null;
  try{
   await checkAdministratorSession();
-  activeGenerationType=documentType;
+  activeGenerationType="question_paper";
   const raw=await prepareGeneration();
   const data=buildGenerationData(raw);
   const questionContent=buildQuestionPaper(data);
-  const guidelineContent=buildMarkingGuideline(data);
   const updated=await callGenerationRpc("test_dcs_update_version_content",{
    p_version_id:currentVersionId,
    p_question_content:questionContent,
-   p_answer_content:guidelineContent
+   p_answer_content:null
   });
-  if(updated!==true)throw new Error("The version content could not be saved.");
-  const title=isQ?
-   currentActivity.activity_name+" – Question Paper":
-   currentActivity.activity_name+" – Detailed Marking Guideline";
+  if(updated!==true)throw new Error("The question-paper content could not be saved.");
   documentId=await callGenerationRpc("test_dcs_create_document_header",{
    p_activity_id:currentActivityId,
    p_version_id:currentVersionId,
-   p_document_type:documentType,
-   p_document_title:title
+   p_document_type:"question_paper",
+   p_document_title:currentActivity.activity_name+" – Question Paper"
   });
   if(!documentId)throw new Error("The database did not return a document ID.");
-
-  if(isQ){
-   await createDocumentSection(documentId,1,"instructions","Instructions",{
-    instructions:questionContent.instructions
-   },0);
-   await createDocumentSection(documentId,2,"sales_information","Financial information",{
-    months:questionContent.financial_information.months,
-    learner_calculations:questionContent.selected_components
-   },0);
-   await createDocumentSection(documentId,3,"schedule_matrix","Debtors Collection Schedule",
-    questionContent.schedule_matrix,data.selectedMarks);
-  }else{
-   await createDocumentSection(documentId,1,"marking_instructions","Marking instructions",{
-    instructions:guidelineContent.instructions
-   },0);
-   await createDocumentSection(documentId,2,"calculation_answers","Component answers",{
-    components:guidelineContent.selected_component_answers,
-    monthly_sales_calculations:guidelineContent.monthly_sales_calculations,
-    calculation_steps:guidelineContent.calculation_steps
-   },data.selectedMarks);
-   await createDocumentSection(documentId,3,"schedule_totals","Schedule totals",
-    guidelineContent.schedule_answers,0);
-  }
-
+  await createDocumentSection(documentId,1,"instructions","Instructions",{instructions:questionContent.instructions},0);
+  await createDocumentSection(documentId,2,"sales_information","Financial information",{
+   months:questionContent.financial_information.months,
+   learner_calculations:questionContent.selected_components
+  },0);
+  await createDocumentSection(documentId,3,"schedule_matrix","Debtors Collection Schedule",questionContent.schedule_matrix,0);
   const finished=await finishGeneratedDocument(documentId,{
-   document_type:documentType,
-   assessment_id:currentActivityId,
-   version_id:currentVersionId,
-   content:isQ?questionContent:guidelineContent
+   document_type:"question_paper",assessment_id:currentActivityId,
+   version_id:currentVersionId,content:questionContent
   });
-  if(finished!==true)throw new Error("The document was saved but could not be finalised.");
-  showMessage(messageId,
-   `${isQ?"Question Paper":"Detailed Marking Guideline"} generated successfully.\nDocument ID: ${documentId}`,
-   "info");
+  if(finished!==true)throw new Error("The question paper was saved but could not be finalised.");
+  showMessage(messageId,`Learner Question Paper generated successfully.\nDocument ID: ${documentId}`,"info");
   await loadLibrary();
   await loadDashboard();
   await refreshExistingDocumentStatus();
  }catch(err){
-  const partial=documentId?
-   `\n\nA document header was already created. Document ID: ${documentId}. Check the Test Library before retrying.`:"";
-  showMessage(messageId,"Document generation failed: "+err.message+partial,"error");
+  const partial=documentId?`\n\nA document header was already created. Document ID: ${documentId}. Check the Test Library before retrying.`:"";
+  showMessage(messageId,"Question-paper generation failed: "+err.message+partial,"error");
   await refreshExistingDocumentStatus();
  }finally{
   generationInProgress=false;
@@ -1746,12 +1639,8 @@ async function generateDocument(documentType){
  }
 }
 $("generateQuestionPaperButton").addEventListener("click",async()=>{
- try{await generateDocument("question_paper")}
+ try{await generateQuestionPaperDocument()}
  catch(err){showMessage("questionPaperGenerationMessage",err.message,"error")}
-});
-$("generateMarkingGuidelineButton").addEventListener("click",async()=>{
- try{await generateDocument("marking_guideline")}
- catch(err){showMessage("markingGuidelineGenerationMessage",err.message,"error")}
 });
 
 /* -------------------------------------------------------
@@ -1771,7 +1660,6 @@ async function loadLibrary(){
  if(de){host.textContent="Unable to load documents: "+de.message;return}
  if(!versions?.length){
   host.textContent="No saved assessment versions found.";
-  $("guidelineContent").textContent="No marking guidelines found.";
   return;
  }
  const activitiesResult=await db.from("test_dcs_activities")
@@ -1779,13 +1667,13 @@ async function loadLibrary(){
  if(activitiesResult.error){host.textContent=activitiesResult.error.message;return}
  const activityNames=new Map((activitiesResult.data||[]).map(a=>[a.id,a.activity_name]));
  host.innerHTML=versions.map(v=>{
-  const related=(docs||[]).filter(d=>d.version_id===v.id);
+  const related=(docs||[]).filter(d=>d.version_id===v.id&&d.document_type==="question_paper");
   return `<div class="doc-section">
    <div class="row"><h3>${escapeHtml(activityNames.get(v.activity_id)||"Assessment")} – Version ${v.version_number}</h3>
    <span class="pill">${v.is_approved?"Approved":"Draft"}</span></div>
    <p>${Number(v.total_marks||0)} marks · ${escapeHtml(v.version_type)}</p>
    <p class="small">Created: ${escapeHtml(v.created_at||"")}</p>
-   <div class="actions">${related.map(d=>`<button class="secondary" data-doc="${d.id}">${d.document_type==="question_paper"?"View Question Paper":"View Marking Guideline"}</button>`).join("")||'<span class="small muted">No documents generated yet.</span>'}</div>
+   <div class="actions">${related.map(d=>`<button class="secondary" data-doc="${d.id}">View Learner Question Paper</button>`).join("")||'<span class="small muted">No documents generated yet.</span>'}</div>
    <button class="secondary" data-select-version="${v.id}" data-activity="${v.activity_id}" data-number="${v.version_number}">Select this version</button>
   </div>`;
  }).join("");
@@ -1806,20 +1694,7 @@ async function loadLibrary(){
    }catch(err){showMessage("libraryMessage",err.message,"error")}
   });
  });
- await loadGuidelines(docs||[],activityNames);
  await refreshExistingDocumentStatus();
-}
-async function loadGuidelines(docs,activityNames){
- const list=docs.filter(d=>d.document_type==="marking_guideline");
- $("guidelineContent").innerHTML=list.length?list.map(d=>`
- <div class="doc-section">
- <strong>${escapeHtml(d.document_title)}</strong>
- <p class="small">${escapeHtml(activityNames.get(d.activity_id)||"Assessment")} · ${d.is_final?"Final":"Draft"}</p>
- <button class="secondary" data-guideline="${d.id}">Open marking guideline</button>
- </div>`).join(""):"No marking guidelines found.";
- $("guidelineContent").querySelectorAll("[data-guideline]").forEach(b=>{
-  b.addEventListener("click",()=>renderDocument(b.dataset.guideline));
- });
 }
 
 /* -------------------------------------------------------
@@ -1948,4 +1823,3 @@ initialise();
 </script>
 </body>
 </html>
- 
