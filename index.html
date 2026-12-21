@@ -8,48 +8,99 @@
 <title>PowerPlay | Accounting Test Generator</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--green:#176b45;--deep:#123b2b;--light:#f3f5f4;--line:#dce3de;--text:#202820;--muted:#68756d;--red:#a52d2d;--amber:#8a5b0a}
+:root{
+ --green:#176b45;--deep:#123b2b;--light:#f3f5f4;
+ --line:#dce3de;--text:#202820;--muted:#68756d;
+ --red:#a52d2d;--amber:#8a5b0a;--white:#fff;
+}
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:var(--light);color:var(--text)}
-button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
 #loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-.login-card,.panel,.stat{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 15px #00000008}
+.login-card,.panel,.stat{background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 15px #00000008}
 .login-card{width:100%;max-width:420px;padding:28px}
-.brand{text-align:center;color:var(--deep);font-size:26px;font-weight:bold;letter-spacing:1px}.brand span{color:var(--green)}
-.login-card h2{margin:25px 0 8px}.muted{color:var(--muted)}
-label{display:block;font-weight:bold;font-size:13px;margin:15px 0 7px}
-input,select{width:100%;padding:12px;border:1px solid #cbd5ce;border-radius:7px;background:white}
-.primary,.secondary,.danger,.nav-button{border:0;border-radius:7px;padding:11px 14px}
-.primary{background:var(--green);color:white;font-weight:bold}.secondary{background:#e8f1eb;color:var(--deep)}.danger{background:#fff0f0;color:var(--red)}
+.brand{text-align:center;color:var(--deep);font-size:26px;font-weight:bold;letter-spacing:1px}
+.brand span{color:var(--green)}
+.login-card h2{margin:25px 0 8px}
+.muted{color:var(--muted)}
+label{display:block;font-weight:bold;font-size:13px;margin:13px 0 6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5ce;border-radius:7px;background:white;color:var(--text)}
+textarea{min-height:75px;resize:vertical}
+input[type=checkbox]{width:auto;margin-right:7px}
+.primary,.secondary,.danger,.nav-button{border:0;border-radius:7px;padding:10px 13px}
+.primary{background:var(--green);color:white;font-weight:bold}
+.secondary{background:#e8f1eb;color:var(--deep)}
+.danger{background:#fff0f0;color:var(--red)}
 #loginForm .primary{width:100%;margin-top:16px}
 #loginMessage,.message{padding:11px;border-radius:7px;margin:12px 0;font-size:13px;display:none;white-space:pre-wrap}
-.error{display:block;background:#fff0f0;color:#9a2929}.info{display:block;background:#edf5ef;color:var(--deep)}.warning{display:block;background:#fff6e6;color:var(--amber)}
+.error{display:block;background:#fff0f0;color:#9a2929}
+.info{display:block;background:#edf5ef;color:var(--deep)}
+.warning{display:block;background:#fff6e6;color:var(--amber)}
 #appScreen{display:none}
-header{background:var(--deep);color:white;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-header .brand{color:white;text-align:left}header .brand span{color:#83c9a3}header small{color:#d5e5dc}
+header{background:var(--deep);color:white;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header .brand{color:white;text-align:left}
+header .brand span{color:#83c9a3}
+header small{color:#d5e5dc}
 .layout{display:flex;min-height:calc(100vh - 72px)}
-aside{width:220px;background:white;border-right:1px solid var(--line);padding:15px}
+aside{width:220px;background:white;border-right:1px solid var(--line);padding:14px}
 .nav-button{display:block;width:100%;text-align:left;background:transparent;margin:4px 0;color:var(--text)}
 .nav-button.active,.nav-button:hover{background:#e5f1e9;color:var(--green);font-weight:bold}
-main{padding:25px;flex:1;min-width:0}.page{display:none}.page.active{display:block}
-h1{font-size:25px;margin:0 0 7px}.subtitle{color:var(--muted);margin:0 0 22px}
+main{padding:23px;flex:1;min-width:0}
+.page{display:none}.page.active{display:block}
+h1{font-size:25px;margin:0 0 7px}
+h2{font-size:19px}
+h3{margin:0 0 12px;font-size:17px}
+h4{margin:0 0 8px;color:var(--deep)}
+.subtitle{color:var(--muted);margin:0 0 20px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0}
-.stat{padding:18px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:27px;color:var(--green);margin-top:8px}
-.panel{padding:18px;margin:14px 0}.panel h3{margin:0 0 12px}
+.stat{padding:17px}
+.stat small{color:var(--muted)}
+.stat strong{display:block;font-size:26px;color:var(--green);margin-top:7px}
+.panel{padding:17px;margin:13px 0}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
-.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
-th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{background:#f5f8f6}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf5ef;color:var(--deep);font-size:11px}
-.notice{padding:13px;background:#f7faf8;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:13px}
-.schedule{min-width:850px}.doc-section{border-top:1px solid var(--line);padding:14px 0}
-.doc-section h4{margin:0 0 9px;color:var(--deep)}.doc-section p,.doc-section li{font-size:14px;line-height:1.55}
-.doc-section ul{padding-left:22px}.blank-cell{background:#f1f3f2;min-width:85px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f5f8f6}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf5ef;color:var(--deep);font-size:11px}
+.notice{padding:12px;background:#f7faf8;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:13px}
+.small{font-size:12px}
+.component-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.component{border:1px solid var(--line);border-radius:8px;padding:12px;background:#fbfdfb}
+.component.selected{border-color:var(--green);background:#f0f7f2}
+.component label{display:flex;align-items:flex-start;gap:7px;margin:0;font-size:13px}
+.component input{width:auto;margin-top:2px}
+.component p{font-size:12px;color:var(--muted);margin:7px 0}
+.component .mark-input{max-width:95px;padding:6px}
+.schedule-table{min-width:850px}
+.cell-control{display:flex;flex-direction:column;gap:5px;min-width:115px}
+.cell-control label{font-size:11px;font-weight:normal;margin:0}
+.cell-control input{width:auto}
+.cell-control input[type=number]{width:85px}
+.cell-given{background:#edf5ef}
+.cell-shaded{background:#f1f3f2}
+.doc-section{border-top:1px solid var(--line);padding:13px 0}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8f6;padding:12px;border-radius:7px;font-size:12px}
-.small{font-size:12px}.generation-card{border:1px solid var(--line);border-radius:9px;padding:14px;margin:12px 0;background:#fbfdfb}
-.generation-card h4{margin:0 0 7px;color:var(--deep)}
-@media(max-width:700px){.layout{display:block}aside{width:100%;display:flex;overflow-x:auto;padding:8px}.nav-button{width:auto;white-space:nowrap}main{padding:16px}.stats{grid-template-columns:1fr}.stat{padding:14px}}
-@media print{header,aside,.actions,button{display:none!important}main{padding:0}.panel{box-shadow:none}}
+.generation-card{border:1px solid var(--line);border-radius:9px;padding:13px;margin:11px 0;background:#fbfdfb}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{min-width:0}
+.field label{margin-top:9px}
+.hidden{display:none!important}
+@media(max-width:700px){
+ .layout{display:block}
+ aside{width:100%;display:flex;overflow-x:auto;padding:8px}
+ .nav-button{width:auto;white-space:nowrap}
+ main{padding:14px}
+ .stats,.component-grid,.two-col{grid-template-columns:1fr}
+}
+@media print{
+ header,aside,.actions,button{display:none!important}
+ main{padding:0}
+ .panel{box-shadow:none}
+}
 </style>
 </head>
 <body>
@@ -62,8 +113,10 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8f6;padding:12px;
   <p class="muted">Sign in using your authorised administrator account.</p>
   <div id="loginMessage"></div>
   <form id="loginForm">
-   <label for="email">Email address</label><input id="email" type="email" autocomplete="username" required>
-   <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+   <label for="email">Email address</label>
+   <input id="email" type="email" autocomplete="username" required>
+   <label for="password">Password</label>
+   <input id="password" type="password" autocomplete="current-password" required>
    <button class="primary" id="loginButton">Sign In</button>
   </form>
  </div>
@@ -71,9 +124,16 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8f6;padding:12px;
 
 <div id="appScreen">
 <header>
- <div><div class="brand">POWER<span>PLAY</span></div><small>ACCOUNTING TEST GENERATOR</small></div>
- <div class="row"><span id="adminEmail"></span><button class="secondary" id="logoutButton">Sign Out</button></div>
+ <div>
+  <div class="brand">POWER<span>PLAY</span></div>
+  <small>ACCOUNTING TEST GENERATOR</small>
+ </div>
+ <div class="row">
+  <span id="adminEmail"></span>
+  <button class="secondary" id="logoutButton">Sign Out</button>
+ </div>
 </header>
+
 <div class="layout">
 <aside>
  <button class="nav-button active" data-page="dashboard">Dashboard</button>
@@ -83,59 +143,236 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8f6;padding:12px;
  <button class="nav-button" data-page="guidelines">Marking Guidelines</button>
  <button class="nav-button" data-page="settings">Settings</button>
 </aside>
+
 <main>
+
 <section id="dashboard" class="page active">
- <h1>Dashboard</h1><p class="subtitle">PowerPlay Accounting Assessment Management</p>
+ <h1>Dashboard</h1>
+ <p class="subtitle">PowerPlay Accounting Assessment Management</p>
  <div id="dashboardMessage" class="message"></div>
  <div class="stats">
   <div class="stat"><small>Assessments</small><strong id="statActivities">—</strong></div>
   <div class="stat"><small>Generated versions</small><strong id="statVersions">—</strong></div>
   <div class="stat"><small>Stored documents</small><strong id="statDocuments">—</strong></div>
  </div>
- <div class="panel"><h3>Recent assessments</h3><div id="recentActivities" class="notice">Loading assessments…</div></div>
+ <div class="panel">
+  <div class="row">
+   <h3>Assessments</h3>
+   <button class="primary" id="dashboardNewAssessment">Create Assessment</button>
+  </div>
+  <div id="recentActivities" class="notice">Loading assessments…</div>
+ </div>
 </section>
 
 <section id="generator" class="page">
-<h1>Test Generator</h1><p class="subtitle">Assessment generation workspace</p>
-<div class="panel">
- <h3>Selected assessment</h3><div id="generatorContent" class="notice">Loading assessment…</div>
- <div class="actions"><button class="secondary" id="refreshPreviewButton">Refresh Assessment</button><button class="primary" id="previewButton">Preview Schedule</button></div>
- <div id="previewMessage" class="message"></div>
-</div>
-<div class="panel"><h3>Schedule Preview</h3><div id="previewContent" class="notice">Select Preview Schedule to calculate and inspect the debtors collection schedule.</div></div>
-<div class="panel">
- <h3>Assessment Version</h3>
- <p class="muted small">Create a new draft version after the assessment passes generation-readiness validation.</p>
- <div class="actions"><button class="primary" id="createVersionButton">Create Draft Version</button><button class="secondary" id="saveCellsButton" disabled>Save Schedule Cells</button></div>
- <div id="versionMessage" class="message"></div><div id="versionInfo" class="notice">Version 4 is selected.</div>
-</div>
-<div class="panel">
- <h3>Marking Allocation Approval</h3>
- <p class="muted small">Review and approve the five marking allocations before document generation. These allocations total 20 marks.</p>
- <div id="markingApprovalContent" class="notice">Marking allocations have not yet been checked.</div>
- <div class="actions"><button class="secondary" id="checkMarkingButton">Check Allocations</button><button class="primary" id="approveMarkingButton" disabled>Approve All Five Allocations</button></div>
- <div id="markingApprovalMessage" class="message"></div>
-</div>
-<div class="panel">
- <h3>Document Generation Validation</h3>
- <p class="muted small">Validate the selected assessment version before generating the learner question paper and detailed marking guideline.</p>
- <div class="notice" id="documentValidationInfo">Selected assessment: Mark Validation Test<br>Selected version: Version 4<br>Version ID: 8015bf3c-ac6e-4db5-84be-28420a72cba8</div>
- <div class="actions"><button class="primary" id="validateDocumentsButton">Validate Document Generation</button></div>
- <div id="documentValidationMessage" class="message"></div><div id="documentValidationResult"></div>
-</div>
-<div class="panel">
- <h3>Generate Assessment Documents</h3>
- <p class="muted small">Generate the two documents separately. Both documents will be linked to the selected assessment version and stored in the Test Library.</p>
- <div class="generation-card"><h4>1. Learner Question Paper</h4><p class="small muted">Creates the question paper with sales information, instructions and the blank collection schedule.</p><button class="primary" id="generateQuestionPaperButton" disabled>Generate Question Paper</button><div id="questionPaperGenerationMessage" class="message"></div></div>
- <div class="generation-card"><h4>2. Detailed Marking Guideline</h4><p class="small muted">Creates the worked calculations, transfer answers, schedule totals and marking allocations.</p><button class="primary" id="generateMarkingGuidelineButton" disabled>Generate Detailed Marking Guideline</button><div id="markingGuidelineGenerationMessage" class="message"></div></div>
- <div id="generationStatus" class="notice">Validate document generation before generating either document.</div>
-</div>
+ <h1>Test Generator</h1>
+ <p class="subtitle">Create an assessment, select components and generate its documents.</p>
+
+ <div class="panel">
+  <div class="row">
+   <h3>Assessment selection</h3>
+   <button class="secondary" id="reloadAssessmentsButton">Refresh</button>
+  </div>
+  <label for="assessmentSelect">Select assessment</label>
+  <select id="assessmentSelect"><option value="">Loading assessments…</option></select>
+  <div id="selectedAssessmentInfo" class="notice">Select an assessment to begin.</div>
+  <div class="actions">
+   <button class="primary" id="newAssessmentButton">Create New Assessment</button>
+  </div>
+ </div>
+
+ <div class="panel" id="newAssessmentPanel" style="display:none">
+  <h3>New assessment</h3>
+  <div class="two-col">
+   <div class="field">
+    <label for="newActivityName">Assessment name</label>
+    <input id="newActivityName" placeholder="e.g. Debtors Collection Schedule Test">
+   </div>
+   <div class="field">
+    <label for="newTargetMarks">Target marks</label>
+    <input id="newTargetMarks" type="number" min="0" value="20">
+   </div>
+  </div>
+  <label for="newActivityDescription">Description</label>
+  <textarea id="newActivityDescription" placeholder="Assessment description"></textarea>
+  <div class="actions">
+   <button class="primary" id="createAssessmentButton">Create Assessment</button>
+   <button class="secondary" id="cancelNewAssessmentButton">Cancel</button>
+  </div>
+  <div id="newAssessmentMessage" class="message"></div>
+ </div>
+
+ <div class="panel">
+  <div class="row">
+   <h3>Component selection</h3>
+   <span class="pill" id="componentCount">0 selected</span>
+  </div>
+  <p class="small muted">Select individual DCS components. Dependencies and conflicts are checked using your database rules.</p>
+  <div class="actions">
+   <button class="secondary" id="selectAllComponentsButton">Select all compatible</button>
+   <button class="secondary" id="clearComponentsButton">Clear selections</button>
+   <button class="primary" id="saveComponentsButton">Save Component Selection</button>
+  </div>
+  <div id="componentMessage" class="message"></div>
+  <div id="componentList" class="component-grid">Loading components…</div>
+  <div class="row" style="margin-top:15px">
+   <strong>Selected component marks</strong>
+   <strong id="selectedMarksTotal">0</strong>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h3>Financial period and sales inputs</h3>
+  <p class="small muted">Enter the actual monthly information for this assessment. The number of months is not fixed.</p>
+  <div class="two-col">
+   <div class="field">
+    <label for="monthCount">Number of assessment months</label>
+    <input id="monthCount" type="number" min="1" max="24" value="3">
+   </div>
+   <div class="field">
+    <label for="firstMonth">First assessment month</label>
+    <input id="firstMonth" type="month">
+   </div>
+   <div class="field">
+    <label for="cashPercentage">Cash sales percentage</label>
+    <input id="cashPercentage" type="number" min="0" max="100" step="0.01" value="60">
+   </div>
+   <div class="field">
+    <label for="creditPercentage">Credit sales percentage</label>
+    <input id="creditPercentage" type="number" min="0" max="100" step="0.01" value="40">
+   </div>
+   <div class="field">
+    <label for="currentCollectionPercentage">Current-month collection %</label>
+    <input id="currentCollectionPercentage" type="number" min="0" max="100" step="0.01" value="45">
+   </div>
+   <div class="field">
+    <label for="followingCollectionPercentage">Following-month collection %</label>
+    <input id="followingCollectionPercentage" type="number" min="0" max="100" step="0.01" value="35">
+   </div>
+   <div class="field">
+    <label for="secondCollectionPercentage">Second-month collection %</label>
+    <input id="secondCollectionPercentage" type="number" min="0" max="100" step="0.01" value="15">
+   </div>
+   <div class="field">
+    <label for="writeOffPercentage">Write-off percentage</label>
+    <input id="writeOffPercentage" type="number" min="0" max="100" step="0.01" value="5">
+   </div>
+   <div class="field">
+    <label for="discountPercentage">Settlement discount %</label>
+    <input id="discountPercentage" type="number" min="0" max="100" step="0.01" value="5">
+   </div>
+  </div>
+  <div id="monthlyInputs" class="table-wrap" style="margin-top:14px"></div>
+  <div class="actions">
+   <button class="secondary" id="buildMonthsButton">Build Monthly Inputs</button>
+   <button class="primary" id="saveInputsButton">Save Financial Inputs</button>
+  </div>
+  <div id="inputsMessage" class="message"></div>
+ </div>
+
+ <div class="panel">
+  <h3>Schedule preview</h3>
+  <p class="small muted">Preview the schedule using the selected assessment's saved inputs and database generation rules.</p>
+  <div class="actions">
+   <button class="primary" id="previewButton">Preview Schedule</button>
+   <button class="secondary" id="refreshPreviewButton">Refresh Assessment</button>
+  </div>
+  <div id="previewMessage" class="message"></div>
+  <div id="previewContent" class="notice">Select Preview Schedule to inspect the schedule.</div>
+ </div>
+
+ <div class="panel">
+  <h3>Assessment version</h3>
+  <p class="small muted">Create a new draft version after configuring the assessment.</p>
+  <div class="actions">
+   <button class="primary" id="createVersionButton">Create Draft Version</button>
+   <button class="secondary" id="saveCellsButton" disabled>Save Schedule Cells</button>
+  </div>
+  <div id="versionMessage" class="message"></div>
+  <div id="versionInfo" class="notice">No version selected.</div>
+ </div>
+
+ <div class="panel">
+  <h3>Individual schedule-cell selection</h3>
+  <p class="small muted">After saving schedule cells, choose which values are given to learners and which cells are shaded. Each cell can be controlled separately.</p>
+  <div class="actions">
+   <button class="secondary" id="loadCellsButton">Load Schedule Cells</button>
+   <button class="primary" id="saveCellSelectionsButton">Save Cell Selections</button>
+  </div>
+  <div id="cellMessage" class="message"></div>
+  <div id="scheduleCellsContent" class="notice">Create a version and save its schedule cells first.</div>
+ </div>
+
+ <div class="panel">
+  <h3>Document generation</h3>
+  <p class="small muted">Generate the learner question paper and detailed marking guideline for the selected assessment version.</p>
+  <div class="notice" id="documentValidationInfo">Validate the selected version before generating documents.</div>
+  <div class="actions">
+   <button class="primary" id="validateDocumentsButton">Validate Document Generation</button>
+  </div>
+  <div id="documentValidationMessage" class="message"></div>
+  <div id="documentValidationResult"></div>
+
+  <div class="generation-card">
+   <h4>Learner Question Paper</h4>
+   <p class="small muted">Contains the selected assessment information, instructions and learner schedule.</p>
+   <button class="primary" id="generateQuestionPaperButton" disabled>Generate Question Paper</button>
+   <div id="questionPaperGenerationMessage" class="message"></div>
+  </div>
+
+  <div class="generation-card">
+   <h4>Detailed Marking Guideline</h4>
+   <p class="small muted">Contains the selected components, calculation information, schedule answers and mark allocations.</p>
+   <button class="primary" id="generateMarkingGuidelineButton" disabled>Generate Detailed Marking Guideline</button>
+   <div id="markingGuidelineGenerationMessage" class="message"></div>
+  </div>
+  <div id="generationStatus" class="notice">Validate document generation before proceeding.</div>
+ </div>
 </section>
 
-<section id="databases" class="page"><h1>Question Databases</h1><p class="subtitle">Grade-specific question storage</p><div class="panel"><div class="notice">The current database connection includes the Debtors Collection Schedule assessment tables. Separate Grade 11 and Grade 12 question-bank management is not yet implemented.</div></div></section>
-<section id="library" class="page"><h1>Test Library</h1><p class="subtitle">Saved assessment versions and documents</p><div id="libraryMessage" class="message"></div><div id="libraryContent" class="panel">Loading library…</div></section>
-<section id="guidelines" class="page"><h1>Marking Guidelines</h1><p class="subtitle">Stored marking guideline documents</p><div id="guidelineContent" class="panel">Loading marking guidelines…</div></section>
-<section id="settings" class="page"><h1>Settings</h1><p class="subtitle">Administrator access and application information</p><div class="panel"><p class="notice">Access is restricted by Supabase authentication, administrator verification and database row-level security policies.</p><p><strong>Assessment ID</strong></p><p class="small" id="settingsActivity"></p><p><strong>Current version ID</strong></p><p class="small" id="settingsVersion">None</p></div></section>
+<section id="databases" class="page">
+ <h1>Question Databases</h1>
+ <p class="subtitle">Assessment component and rule database</p>
+ <div class="panel">
+  <div class="row">
+   <h3>DCS Component Catalogue</h3>
+   <button class="secondary" id="reloadCatalogueButton">Refresh Catalogue</button>
+  </div>
+  <div id="catalogueContent" class="notice">Loading component catalogue…</div>
+ </div>
+ <div class="panel">
+  <h3>Database rules</h3>
+  <div id="rulesContent" class="notice">Loading dependencies and conflicts…</div>
+ </div>
+</section>
+
+<section id="library" class="page">
+ <h1>Test Library</h1>
+ <p class="subtitle">Saved assessment versions and documents</p>
+ <div id="libraryMessage" class="message"></div>
+ <div id="libraryContent" class="panel">Loading library…</div>
+</section>
+
+<section id="guidelines" class="page">
+ <h1>Marking Guidelines</h1>
+ <p class="subtitle">Stored marking guideline documents</p>
+ <div id="guidelineContent" class="panel">Loading marking guidelines…</div>
+</section>
+
+<section id="settings" class="page">
+ <h1>Settings</h1>
+ <p class="subtitle">Administrator access and application information</p>
+ <div class="panel">
+  <p class="notice">Access is restricted by Supabase authentication, administrator verification and your database security policies.</p>
+  <p><strong>Selected assessment</strong></p>
+  <p class="small" id="settingsActivity">None</p>
+  <p><strong>Current version</strong></p>
+  <p class="small" id="settingsVersion">None</p>
+  <p><strong>Database connection</strong></p>
+  <p class="small">PowerPlay Supabase project</p>
+ </div>
+</section>
+
 </main>
 </div>
 </div>
@@ -143,401 +380,1569 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8f6;padding:12px;
 <script>
 "use strict";
 
+/* -------------------------------------------------------
+   SUPABASE CONNECTION
+------------------------------------------------------- */
 const SUPABASE_URL="https://obduxndcecewtpptfcsb.supabase.co";
 const SUPABASE_KEY="sb_publishable_VWHIkaCCajeZSIsSJTXj8Q_66HksQQe";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const ACTIVITY_ID="95b35a60-c676-434e-94cc-fda924ebf1b2";
-const INITIAL_VERSION_ID="8015bf3c-ac6e-4db5-84be-28420a72cba8";
-const INITIAL_VERSION_NUMBER=4;
-let currentUser=null,currentVersionId=INITIAL_VERSION_ID,currentVersionNumber=INITIAL_VERSION_NUMBER;
-let latestPreview=null,markingAllocationsChecked=false,documentGenerationValidated=false;
-let generationInProgress=false,activeGenerationType=null;
+
+/* -------------------------------------------------------
+   APPLICATION STATE
+------------------------------------------------------- */
+let currentUser=null;
+let currentActivity=null;
+let currentActivityId=null;
+let currentVersionId=null;
+let currentVersionNumber=null;
+let latestPreview=null;
+let components=[];
+let dependencies=[];
+let conflicts=[];
+let generationRules=[];
+let calculationRules=[];
+let generationConfig=null;
+let selectedComponents=new Map();
+let scheduleCells=[];
+let documentGenerationValidated=false;
+let generationInProgress=false;
+let activeGenerationType=null;
+
 const $=id=>document.getElementById(id);
 
-function showMessage(id,message,type="info"){const el=$(id);el.textContent=message;el.className="message "+type}
-function clearMessage(id){$(id).textContent="";$(id).className="message"}
-function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function money(value){if(value===null||value===undefined||value==="")return "—";return new Intl.NumberFormat("en-ZA",{style:"currency",currency:"ZAR",minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value))}
-function dateLabel(value){if(!value)return "—";return new Date(value+"T00:00:00").toLocaleDateString("en-ZA",{month:"long",year:"numeric"})}
-function setBusy(button,busy,label){if(busy){if(!button.dataset.oldText)button.dataset.oldText=button.textContent;button.disabled=true;button.textContent=label||"Please wait…"}else{button.disabled=false;button.textContent=button.dataset.oldText||label||"Continue";delete button.dataset.oldText}}
-function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav-button").forEach(b=>b.classList.toggle("active",b.dataset.page===id))}
-document.querySelectorAll(".nav-button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
-function monthName(v){return dateLabel(v)}
-function roundMoney(v){return Math.round((Number(v)+Number.EPSILON)*100)/100}
-function percentage(v){return Number(v||0).toFixed(2).replace(/\.00$/,"")+"%"}
+function showMessage(id,message,type="info"){
+ const el=$(id);
+ if(!el)return;
+ el.textContent=message;
+ el.className="message "+type;
+}
+function clearMessage(id){
+ const el=$(id);
+ if(!el)return;
+ el.textContent="";
+ el.className="message";
+}
+function escapeHtml(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function money(value){
+ if(value===null||value===undefined||value==="")return "—";
+ return new Intl.NumberFormat("en-ZA",{
+  style:"currency",currency:"ZAR",
+  minimumFractionDigits:2,maximumFractionDigits:2
+ }).format(Number(value));
+}
+function dateLabel(value){
+ if(!value)return "—";
+ return new Date(value+"T00:00:00").toLocaleDateString("en-ZA",{
+  month:"long",year:"numeric"
+ });
+}
+function monthDate(value){
+ return value+"-01";
+}
+function roundMoney(value){
+ return Math.round((Number(value)+Number.EPSILON)*100)/100;
+}
+function percentage(value){
+ return Number(value||0).toFixed(2).replace(/\.00$/,"")+"%";
+}
+function setBusy(button,busy,label){
+ if(!button)return;
+ if(busy){
+  if(!button.dataset.oldText)button.dataset.oldText=button.textContent;
+  button.disabled=true;
+  button.textContent=label||"Please wait…";
+ }else{
+  button.disabled=false;
+  button.textContent=button.dataset.oldText||label||"Continue";
+  delete button.dataset.oldText;
+ }
+}
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
+ document.querySelectorAll(".nav-button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+}
+document.querySelectorAll(".nav-button").forEach(b=>{
+ b.addEventListener("click",()=>showPage(b.dataset.page));
+});
+function selectedMarkTotal(){
+ let total=0;
+ selectedComponents.forEach(x=>total+=Number(x.selected_marks||0));
+ return total;
+}
+function getSelectedCodes(){
+ return [...selectedComponents.keys()];
+}
+function resetVersionState(){
+ currentVersionId=null;
+ currentVersionNumber=null;
+ scheduleCells=[];
+ latestPreview=null;
+ documentGenerationValidated=false;
+ $("settingsVersion").textContent="None";
+ $("versionInfo").textContent="No version selected.";
+ $("saveCellsButton").disabled=true;
+ $("generateQuestionPaperButton").disabled=true;
+ $("generateMarkingGuidelineButton").disabled=true;
+ $("scheduleCellsContent").textContent="Create a version and save its schedule cells first.";
+ $("previewContent").textContent="Select Preview Schedule to inspect the schedule.";
+ $("documentValidationInfo").textContent="Validate the selected version before generating documents.";
+ $("generationStatus").textContent="Validate document generation before proceeding.";
+}
 
+/* -------------------------------------------------------
+   AUTHENTICATION AND ADMIN VERIFICATION
+------------------------------------------------------- */
 function showLogin(){
- currentUser=null;currentVersionId=INITIAL_VERSION_ID;currentVersionNumber=INITIAL_VERSION_NUMBER;latestPreview=null;
- markingAllocationsChecked=false;documentGenerationValidated=false;generationInProgress=false;
- $("appScreen").style.display="none";$("loginScreen").style.display="flex";$("password").value="";
- $("settingsVersion").textContent=INITIAL_VERSION_ID;$("approveMarkingButton").disabled=true;
- $("generateQuestionPaperButton").disabled=true;$("generateMarkingGuidelineButton").disabled=true;
+ currentUser=null;
+ currentActivity=null;
+ currentActivityId=null;
+ resetVersionState();
+ $("appScreen").style.display="none";
+ $("loginScreen").style.display="flex";
+ $("password").value="";
 }
 async function verifyAdmin(user){
  if(!user){showLogin();return false}
- const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
- if(error||!data){await db.auth.signOut();showLogin();$("loginMessage").textContent=error?"Could not verify administrator access: "+error.message:"Access denied. This account is not an authorised administrator.";$("loginMessage").className="error";return false}
- currentUser=user;$("loginScreen").style.display="none";$("appScreen").style.display="block";
- $("adminEmail").textContent=user.email||"Administrator";$("settingsActivity").textContent=ACTIVITY_ID;$("settingsVersion").textContent=currentVersionId;
- $("versionInfo").innerHTML=`<strong>Selected draft version</strong><p>Version number: ${currentVersionNumber}</p><p>Version ID: ${escapeHtml(currentVersionId)}</p><p>Approval status: Draft / Not approved</p>`;
- await loadApplicationData();await refreshExistingDocumentStatus();return true;
+ const {data,error}=await db.from("admin_users")
+  .select("user_id").eq("user_id",user.id).maybeSingle();
+
+ if(error||!data){
+  await db.auth.signOut();
+  showLogin();
+  $("loginMessage").textContent=error?
+   "Could not verify administrator access: "+error.message:
+   "Access denied. This account is not an authorised administrator.";
+  $("loginMessage").className="error";
+  return false;
+ }
+ currentUser=user;
+ $("loginScreen").style.display="none";
+ $("appScreen").style.display="block";
+ $("adminEmail").textContent=user.email||"Administrator";
+ await loadApplicationData();
+ return true;
 }
 $("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();const b=$("loginButton");setBusy(b,true,"Signing in…");clearMessage("loginMessage");
- try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await verifyAdmin(data.user)}
- catch(err){$("loginMessage").textContent=err.message||String(err);$("loginMessage").className="error"}
+ e.preventDefault();
+ const b=$("loginButton");
+ setBusy(b,true,"Signing in…");
+ clearMessage("loginMessage");
+ try{
+  const {data,error}=await db.auth.signInWithPassword({
+   email:$("email").value.trim(),
+   password:$("password").value
+  });
+  if(error)throw error;
+  await verifyAdmin(data.user);
+ }catch(err){
+  $("loginMessage").textContent=err.message||String(err);
+  $("loginMessage").className="error";
+ }finally{setBusy(b,false)}
+});
+$("logoutButton").addEventListener("click",async()=>{
+ await db.auth.signOut();
+ showLogin();
+});
+db.auth.onAuthStateChange(event=>{
+ if(event==="SIGNED_OUT")showLogin();
+});
+async function checkAdministratorSession(){
+ const {data,error}=await db.auth.getSession();
+ if(error)throw error;
+ if(!data.session)throw new Error("Your administrator session has expired. Sign in again.");
+ if(!currentUser||data.session.user.id!==currentUser.id)
+  throw new Error("Administrator verification failed. Sign in again.");
+}
+
+/* -------------------------------------------------------
+   LOAD DATABASE CATALOGUE AND RULES
+------------------------------------------------------- */
+async function loadComponents(){
+ const {data,error}=await db.from("test_dcs_assessment_components")
+  .select("*").eq("is_active",true).order("component_code");
+ if(error)throw error;
+ components=data||[];
+}
+async function loadRules(){
+ const [dep,con,gr,cr]=await Promise.all([
+  db.from("test_dcs_component_dependencies").select("*"),
+  db.from("test_dcs_component_conflicts").select("*"),
+  db.from("test_dcs_generation_rules").select("*").eq("is_active",true).order("execution_order"),
+  db.from("test_dcs_calculation_rules").select("*").eq("is_active",true).order("calculation_order")
+ ]);
+ const err=[dep.error,con.error,gr.error,cr.error].find(Boolean);
+ if(err)throw err;
+ dependencies=dep.data||[];
+ conflicts=con.data||[];
+ generationRules=gr.data||[];
+ calculationRules=cr.data||[];
+}
+async function loadApplicationData(){
+ try{
+  await Promise.all([loadComponents(),loadRules()]);
+  await loadAssessments();
+  await loadDashboard();
+  renderCatalogue();
+  renderRules();
+  await loadLibrary();
+ }catch(err){
+  showMessage("dashboardMessage","Application data could not be loaded: "+err.message,"error");
+ }
+}
+function renderCatalogue(){
+ $("catalogueContent").innerHTML=components.length?
+ `<div class="table-wrap"><table><thead><tr><th>Code</th><th>Component</th><th>Category</th><th>Type</th><th>Default marks</th><th>Status</th></tr></thead><tbody>${
+ components.map(c=>`<tr>
+ <td><strong>${escapeHtml(c.component_code)}</strong></td>
+ <td>${escapeHtml(c.component_name)}<br><span class="small muted">${escapeHtml(c.description||"")}</span></td>
+ <td>${escapeHtml(c.category)}</td>
+ <td>${escapeHtml(c.component_type)}</td>
+ <td>${Number(c.default_marks||0)}</td>
+ <td><span class="pill">Active</span></td>
+ </tr>`).join("")
+ }</tbody></table></div>`:"No active components found.";
+}
+function renderRules(){
+ const depHtml=dependencies.map(d=>{
+  const a=components.find(c=>c.id===d.component_id);
+  const r=components.find(c=>c.id===d.required_component_id);
+  return `<tr><td>${escapeHtml(a?.component_code||d.component_id)}</td>
+  <td>${escapeHtml(r?.component_code||d.required_component_id)}</td>
+  <td>${escapeHtml(d.dependency_logic)}</td>
+  <td>${escapeHtml(d.dependency_group||"—")}</td>
+  <td>${escapeHtml(d.scope_rule)}</td></tr>`;
+ }).join("");
+ const conHtml=conflicts.map(c=>{
+  const a=components.find(x=>x.id===c.component_id);
+  const b=components.find(x=>x.id===c.conflicting_component_id);
+  return `<tr><td>${escapeHtml(a?.component_code||"—")}</td>
+  <td>${escapeHtml(b?.component_code||"—")}</td>
+  <td>${escapeHtml(c.scope_rule)}</td>
+  <td>${escapeHtml(c.conflict_reason)}</td></tr>`;
+ }).join("");
+ $("rulesContent").innerHTML=`
+ <h4>Dependencies</h4>
+ <div class="table-wrap"><table><thead><tr><th>Component</th><th>Required component</th><th>Logic</th><th>Group</th><th>Scope</th></tr></thead><tbody>${depHtml||"<tr><td colspan='5'>No dependency rules.</td></tr>"}</tbody></table></div>
+ <h4 style="margin-top:18px">Conflicts</h4>
+ <div class="table-wrap"><table><thead><tr><th>Component</th><th>Conflicting component</th><th>Scope</th><th>Reason</th></tr></thead><tbody>${conHtml||"<tr><td colspan='4'>No conflict rules.</td></tr>"}</tbody></table></div>
+ <p class="small muted">Active generation rules: ${generationRules.length} · Active calculation rules: ${calculationRules.length}</p>`;
+}
+
+/* -------------------------------------------------------
+   ASSESSMENTS
+------------------------------------------------------- */
+async function loadAssessments(){
+ const {data,error}=await db.from("test_dcs_activities")
+  .select("id,activity_name,description,target_marks,recommended_marks,activity_status,compatibility_status,created_at")
+  .order("created_at",{ascending:false});
+ if(error)throw error;
+ const list=data||[];
+ const select=$("assessmentSelect");
+ const previous=currentActivityId;
+ select.innerHTML='<option value="">Select an assessment</option>'+
+  list.map(a=>`<option value="${a.id}">${escapeHtml(a.activity_name)} (${a.target_marks} marks)</option>`).join("");
+ if(previous&&list.some(a=>a.id===previous))select.value=previous;
+ else if(list.length)select.value=list[0].id;
+ if(select.value)await selectAssessment(select.value);
+ else{
+  currentActivity=null;currentActivityId=null;
+  $("selectedAssessmentInfo").textContent="Create an assessment to begin.";
+  renderComponentSelection();
+ }
+}
+async function selectAssessment(id){
+ if(!id){
+  currentActivity=null;currentActivityId=null;
+  resetVersionState();
+  return;
+ }
+ const {data,error}=await db.from("test_dcs_activities")
+  .select("*").eq("id",id).single();
+ if(error)throw error;
+ currentActivity=data;
+ currentActivityId=data.id;
+ resetVersionState();
+ $("settingsActivity").textContent=data.id;
+ $("selectedAssessmentInfo").innerHTML=`
+ <strong>${escapeHtml(data.activity_name)}</strong>
+ <p>${escapeHtml(data.description||"")}</p>
+ <p>Target marks: <strong>${Number(data.target_marks||0)}</strong></p>
+ <p>Status: <span class="pill">${escapeHtml(data.activity_status)}</span>
+ Compatibility: <span class="pill">${escapeHtml(data.compatibility_status||"Pending")}</span></p>`;
+ await loadActivityComponents();
+ await loadGenerationConfig();
+ await loadMonthlyInputs();
+ await loadLatestVersion();
+ await refreshExistingDocumentStatus();
+}
+$("assessmentSelect").addEventListener("change",async()=>{
+ try{await selectAssessment($("assessmentSelect").value)}
+ catch(err){showMessage("componentMessage",err.message,"error")}
+});
+$("reloadAssessmentsButton").addEventListener("click",async()=>{
+ try{await loadAssessments()}
+ catch(err){showMessage("componentMessage",err.message,"error")}
+});
+$("newAssessmentButton").addEventListener("click",()=>{$("newAssessmentPanel").style.display="block"});
+$("dashboardNewAssessment").addEventListener("click",()=>{
+ showPage("generator");$("newAssessmentPanel").style.display="block";
+});
+$("cancelNewAssessmentButton").addEventListener("click",()=>{
+ $("newAssessmentPanel").style.display="none";
+});
+async function createAssessment(){
+ const name=$("newActivityName").value.trim();
+ const target=Number($("newTargetMarks").value);
+ if(!name)throw new Error("Enter an assessment name.");
+ if(!Number.isFinite(target)||target<0)throw new Error("Enter a valid target mark.");
+ const {data,error}=await db.from("test_dcs_activities").insert({
+  activity_name:name,
+  description:$("newActivityDescription").value.trim()||null,
+  target_marks:target,
+  recommended_marks:target,
+  activity_status:"draft",
+  compatibility_status:"pending"
+ }).select("id").single();
+ if(error)throw error;
+ await loadAssessments();
+ $("assessmentSelect").value=data.id;
+ await selectAssessment(data.id);
+ $("newAssessmentPanel").style.display="none";
+ $("newActivityName").value="";
+ $("newActivityDescription").value="";
+ $("newTargetMarks").value="20";
+ return data.id;
+}
+$("createAssessmentButton").addEventListener("click",async()=>{
+ const b=$("createAssessmentButton");
+ setBusy(b,true,"Creating assessment…");
+ clearMessage("newAssessmentMessage");
+ try{
+  const id=await createAssessment();
+  showMessage("newAssessmentMessage","Assessment created successfully. You can now select its components.","info");
+  $("newAssessmentPanel").style.display="none";
+  await loadDashboard();
+ }catch(err){showMessage("newAssessmentMessage","Could not create assessment: "+err.message,"error")}
  finally{setBusy(b,false)}
 });
-$("logoutButton").addEventListener("click",async()=>{await db.auth.signOut();showLogin()});
-db.auth.onAuthStateChange(event=>{if(event==="SIGNED_OUT")showLogin()});
 
-async function loadApplicationData(){await loadDashboard();await loadLibrary();await loadAssessment()}
-async function loadAssessment(){
- const {data,error}=await db.from("test_dcs_activities").select("id,activity_name,description,target_marks,recommended_marks,activity_status,compatibility_status").eq("id",ACTIVITY_ID).single();
- if(error){$("generatorContent").textContent="Unable to load assessment: "+error.message;return}
- $("generatorContent").innerHTML=`<strong>${escapeHtml(data.activity_name)}</strong><p>${escapeHtml(data.description||"")}</p><p>Target marks: <strong>${data.target_marks}</strong></p><p>Status: <span class="pill">${escapeHtml(data.activity_status)}</span></p><p>Compatibility: <span class="pill">${escapeHtml(data.compatibility_status||"Unknown")}</span></p>`;
+/* -------------------------------------------------------
+   COMPONENT SELECTION
+------------------------------------------------------- */
+async function loadActivityComponents(){
+ const {data,error}=await db.from("test_dcs_activity_components")
+  .select("*").eq("activity_id",currentActivityId);
+ if(error)throw error;
+ selectedComponents.clear();
+ (data||[]).forEach(row=>{
+  selectedComponents.set(row.component_id,{
+   id:row.id,
+   selected_marks:Number(row.selected_marks||0),
+   selected_settings:row.selected_settings||{}
+  });
+ });
+ renderComponentSelection();
 }
+function componentIsSelected(id){return selectedComponents.has(id)}
+function getComponent(code){return components.find(c=>c.component_code===code)}
+function checkComponentRules(codes){
+ const issues=[];
+ const selectedIds=new Set(codes.map(code=>getComponent(code)?.id).filter(Boolean));
+ const selectedCodes=new Set(codes);
+
+ // Dependencies are grouped by component, dependency group and scope.
+ const groups=new Map();
+ dependencies.forEach(d=>{
+  if(!selectedIds.has(d.component_id))return;
+  const key=[d.component_id,d.dependency_group||d.required_component_id,d.scope_rule].join("|");
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(d);
+ });
+ groups.forEach(group=>{
+  const logic=group[0].dependency_logic||"all";
+  const found=group.map(d=>selectedIds.has(d.required_component_id));
+  const valid=logic==="any"?found.some(Boolean):found.every(Boolean);
+  if(!valid){
+   const source=components.find(c=>c.id===group[0].component_id);
+   const required=group.map(d=>components.find(c=>c.id===d.required_component_id)?.component_code||"unknown");
+   issues.push(`${source?.component_code||"Component"} requires ${logic==="any"?"one of":"all of"}: ${required.join(", ")}.`);
+  }
+ });
+
+ conflicts.forEach(c=>{
+  if(selectedIds.has(c.component_id)&&selectedIds.has(c.conflicting_component_id)){
+   const a=components.find(x=>x.id===c.component_id);
+   const b=components.find(x=>x.id===c.conflicting_component_id);
+   issues.push(`${a?.component_code||"Component"} conflicts with ${b?.component_code||"another component"}: ${c.conflict_reason}`);
+  }
+ });
+ return issues;
+}
+function renderComponentSelection(){
+ if(!currentActivityId){
+  $("componentList").textContent="Create or select an assessment first.";
+  return;
+ }
+ const grouped={};
+ components.forEach(c=>{
+  const key=c.category||"Other";
+  if(!grouped[key])grouped[key]=[];
+  grouped[key].push(c);
+ });
+ let html="";
+ Object.keys(grouped).forEach(category=>{
+  html+=`<div style="grid-column:1/-1"><h4>${escapeHtml(category)}</h4></div>`;
+  grouped[category].forEach(c=>{
+   const selected=selectedComponents.get(c.id);
+   const isOn=!!selected;
+   const marks=isOn?selected.selected_marks:Number(c.default_marks||0);
+   html+=`<div class="component ${isOn?"selected":""}" data-component="${c.id}">
+    <label>
+     <input type="checkbox" class="component-toggle" data-id="${c.id}" ${isOn?"checked":""}>
+     <span><strong>${escapeHtml(c.component_code)} – ${escapeHtml(c.component_name)}</strong>
+     <p>${escapeHtml(c.description||"")}</p>
+     <p>Type: ${escapeHtml(c.component_type)} · Default marks: ${Number(c.default_marks||0)}</p>
+     </span>
+    </label>
+    <label>Selected marks</label>
+    <input class="mark-input" type="number" min="0" step="1" data-mark-id="${c.id}" value="${marks}" ${isOn?"":"disabled"}>
+   </div>`;
+  });
+ });
+ $("componentList").innerHTML=html;
+ $("componentList").querySelectorAll(".component-toggle").forEach(input=>{
+  input.addEventListener("change",()=>{
+   const c=components.find(x=>x.id===input.dataset.id);
+   if(input.checked){
+    selectedComponents.set(c.id,{
+     selected_marks:Number(c.default_marks||0),
+     selected_settings:{}
+    });
+   }else selectedComponents.delete(c.id);
+   renderComponentSelection();
+  });
+ });
+ $("componentList").querySelectorAll(".mark-input").forEach(input=>{
+  input.addEventListener("change",()=>{
+   const item=selectedComponents.get(input.dataset.markId);
+   if(item)item.selected_marks=Math.max(0,Number(input.value||0));
+   updateSelectedMarkDisplay();
+  });
+ });
+ updateSelectedMarkDisplay();
+}
+function updateSelectedMarkDisplay(){
+ $("componentCount").textContent=selectedComponents.size+" selected";
+ $("selectedMarksTotal").textContent=selectedMarkTotal()+" marks";
+}
+$("selectAllComponentsButton").addEventListener("click",()=>{
+ components.forEach(c=>{
+  if(!selectedComponents.has(c.id)){
+   selectedComponents.set(c.id,{
+    selected_marks:Number(c.default_marks||0),
+    selected_settings:{}
+   });
+  }
+ });
+ renderComponentSelection();
+});
+$("clearComponentsButton").addEventListener("click",()=>{
+ if(!confirm("Clear all component selections for this assessment?"))return;
+ selectedComponents.clear();
+ renderComponentSelection();
+});
+$("saveComponentsButton").addEventListener("click",saveComponentSelection);
+
+async function saveComponentSelection(){
+ if(!currentActivityId)throw new Error("Select an assessment first.");
+ const b=$("saveComponentsButton");
+ setBusy(b,true,"Saving selections…");
+ clearMessage("componentMessage");
+ try{
+  const codes=getSelectedCodes();
+  const issues=checkComponentRules(codes);
+  if(issues.length)throw new Error("Component rules need attention:\n"+issues.join("\n"));
+  const {data:existing,error}=await db.from("test_dcs_activity_components")
+   .select("id,component_id").eq("activity_id",currentActivityId);
+  if(error)throw error;
+  const existingMap=new Map((existing||[]).map(x=>[x.component_id,x]));
+  for(const [componentId,item] of selectedComponents.entries()){
+   const payload={
+    activity_id:currentActivityId,
+    component_id:componentId,
+    selected_marks:Number(item.selected_marks||0),
+    selected_settings:item.selected_settings||{}
+   };
+   const old=existingMap.get(componentId);
+   if(old){
+    const {error:updateError}=await db.from("test_dcs_activity_components")
+     .update({
+      selected_marks:payload.selected_marks,
+      selected_settings:payload.selected_settings
+     }).eq("id",old.id);
+    if(updateError)throw updateError;
+   }else{
+    const {error:insertError}=await db.from("test_dcs_activity_components").insert(payload);
+    if(insertError)throw insertError;
+   }
+  }
+  // Remove only component-selection rows belonging to this assessment.
+  const selectedIds=[...selectedComponents.keys()];
+  const deselected=(existing||[]).filter(x=>!selectedIds.includes(x.component_id));
+  for(const old of deselected){
+   const {error:deleteError}=await db.from("test_dcs_activity_components")
+    .delete().eq("id",old.id).eq("activity_id",currentActivityId);
+   if(deleteError)throw deleteError;
+  }
+  showMessage("componentMessage",
+   `Saved ${selectedComponents.size} component selections.\nSelected marks: ${selectedMarkTotal()}.`,
+   "info");
+  await loadDashboard();
+ }catch(err){
+  showMessage("componentMessage",err.message||String(err),"error");
+ }finally{setBusy(b,false)}
+}
+
+/* -------------------------------------------------------
+   GENERATION CONFIGURATION
+------------------------------------------------------- */
+async function loadGenerationConfig(){
+ generationConfig=null;
+ const {data,error}=await db.from("test_dcs_generation_configs")
+  .select("*").eq("activity_id",currentActivityId).eq("is_active",true)
+  .order("created_at",{ascending:false}).limit(1);
+ if(error)throw error;
+ generationConfig=data?.[0]||null;
+ const g=generationConfig?.generation_settings||{};
+ const s=generationConfig?.sales_settings||{};
+ const c=generationConfig?.collection_settings||{};
+ const f=generationConfig?.financial_period_settings||{};
+ if(g.assessment_months)$("monthCount").value=g.assessment_months;
+ if(f.first_assessment_month)$("firstMonth").value=f.first_assessment_month.slice(0,7);
+ if(s.cash_sales_percentage!==undefined)$("cashPercentage").value=s.cash_sales_percentage;
+ if(s.credit_sales_percentage!==undefined)$("creditPercentage").value=s.credit_sales_percentage;
+ if(c.current_month_collection_percentage!==undefined)$("currentCollectionPercentage").value=c.current_month_collection_percentage;
+ if(c.following_month_percentage!==undefined)$("followingCollectionPercentage").value=c.following_month_percentage;
+ if(c.second_month_percentage!==undefined)$("secondCollectionPercentage").value=c.second_month_percentage;
+ if(c.write_off_percentage!==undefined)$("writeOffPercentage").value=c.write_off_percentage;
+ if(c.settlement_discount_percentage!==undefined)$("discountPercentage").value=c.settlement_discount_percentage;
+}
+function getFinancialSettings(){
+ return {
+  month_count:Math.max(1,Math.min(24,Number($("monthCount").value||3))),
+  first_month:$("firstMonth").value,
+  cash_sales_percentage:Number($("cashPercentage").value),
+  credit_sales_percentage:Number($("creditPercentage").value),
+  current_month_collection_percentage:Number($("currentCollectionPercentage").value),
+  following_month_percentage:Number($("followingCollectionPercentage").value),
+  second_month_percentage:Number($("secondCollectionPercentage").value),
+  write_off_percentage:Number($("writeOffPercentage").value),
+  settlement_discount_percentage:Number($("discountPercentage").value)
+ };
+}
+function validateFinancialSettings(){
+ const x=getFinancialSettings();
+ if(!x.first_month)throw new Error("Select the first assessment month.");
+ if(x.month_count<1||x.month_count>24)throw new Error("Assessment months must be between 1 and 24.");
+ const percentages=[
+  ["Cash sales",x.cash_sales_percentage],
+  ["Credit sales",x.credit_sales_percentage],
+  ["Current-month collection",x.current_month_collection_percentage],
+  ["Following-month collection",x.following_month_percentage],
+  ["Second-month collection",x.second_month_percentage],
+  ["Write-off",x.write_off_percentage],
+  ["Settlement discount",x.settlement_discount_percentage]
+ ];
+ for(const [name,value] of percentages){
+  if(!Number.isFinite(value)||value<0||value>100)throw new Error(name+" percentage must be between 0 and 100.");
+ }
+ if(Math.abs(x.cash_sales_percentage+x.credit_sales_percentage-100)>0.01)
+  throw new Error("Cash sales and credit sales percentages must total 100%.");
+ const collectionTotal=x.current_month_collection_percentage+
+  x.following_month_percentage+x.second_month_percentage+x.write_off_percentage;
+ if(collectionTotal>100.01)
+  throw new Error("The collection pattern cannot exceed 100%.");
+ return x;
+}
+
+/* -------------------------------------------------------
+   MONTHLY INPUTS
+------------------------------------------------------- */
+function buildMonthlyInputRows(existing=[]){
+ const settings=getFinancialSettings();
+ if(!settings.first_month){
+  $("monthlyInputs").innerHTML='<div class="notice">Select the first assessment month.</div>';
+  return;
+ }
+ const start=new Date(settings.first_month+"-01T00:00:00");
+ const rows=[];
+ for(let i=0;i<settings.month_count;i++){
+  const d=new Date(start.getFullYear(),start.getMonth()+i,1);
+  const date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-01";
+  const old=existing.find(x=>x.month_date===date);
+  rows.push({
+   month_date:date,
+   total_sales:old?.total_sales??"",
+   cash_sales_percentage:old?.cash_sales_percentage??settings.cash_sales_percentage,
+   credit_sales_percentage:old?.credit_sales_percentage??settings.credit_sales_percentage
+  });
+ }
+ $("monthlyInputs").innerHTML=`<table><thead><tr><th>Month</th><th>Total sales (R)</th><th>Cash sales %</th><th>Credit sales %</th></tr></thead><tbody>${
+ rows.map((r,i)=>`<tr data-month-row="${r.month_date}">
+ <td>${escapeHtml(dateLabel(r.month_date))}</td>
+ <td><input type="number" min="0" step="0.01" data-field="total_sales" value="${escapeHtml(r.total_sales)}"></td>
+ <td><input type="number" min="0" max="100" step="0.01" data-field="cash_sales_percentage" value="${escapeHtml(r.cash_sales_percentage)}"></td>
+ <td><input type="number" min="0" max="100" step="0.01" data-field="credit_sales_percentage" value="${escapeHtml(r.credit_sales_percentage)}"></td>
+ </tr>`).join("")
+ }</tbody></table>`;
+}
+async function loadMonthlyInputs(){
+ const {data,error}=await db.from("test_dcs_monthly_inputs")
+  .select("*").eq("activity_id",currentActivityId).order("month_date");
+ if(error)throw error;
+ const rows=data||[];
+ if(rows.length){
+  $("monthCount").value=rows.length;
+  $("firstMonth").value=rows[0].month_date.slice(0,7);
+ }
+ buildMonthlyInputRows(rows);
+}
+$("buildMonthsButton").addEventListener("click",()=>{
+ try{validateFinancialSettings();buildMonthlyInputRows()}
+ catch(err){showMessage("inputsMessage",err.message,"error")}
+});
+async function saveMonthlyInputs(){
+ if(!currentActivityId)throw new Error("Select an assessment first.");
+ const settings=validateFinancialSettings();
+ const rows=[...$("monthlyInputs").querySelectorAll("[data-month-row]")];
+ if(!rows.length)throw new Error("Build the monthly input rows first.");
+ const payload=rows.map(row=>{
+  const date=row.dataset.monthRow;
+  const get=field=>Number(row.querySelector(`[data-field="${field}"]`).value);
+  const total=get("total_sales");
+  const cash=get("cash_sales_percentage");
+  const credit=get("credit_sales_percentage");
+  if(!Number.isFinite(total)||total<0)throw new Error("Enter valid total sales for "+dateLabel(date)+".");
+  if(Math.abs(cash+credit-100)>0.01)throw new Error("Cash and credit sales percentages must total 100% for "+dateLabel(date)+".");
+  return{
+   activity_id:currentActivityId,
+   month_date:date,
+   total_sales:total,
+   cash_sales_percentage:cash,
+   credit_sales_percentage:credit,
+   cash_sales_amount:roundMoney(total*cash/100),
+   credit_sales_amount:roundMoney(total*credit/100)
+  };
+ });
+ const {data:existing,error}=await db.from("test_dcs_monthly_inputs")
+  .select("id,month_date").eq("activity_id",currentActivityId);
+ if(error)throw error;
+ const map=new Map((existing||[]).map(x=>[x.month_date,x]));
+ for(const item of payload){
+  const old=map.get(item.month_date);
+  if(old){
+   const {error:updateError}=await db.from("test_dcs_monthly_inputs")
+    .update(item).eq("id",old.id);
+   if(updateError)throw updateError;
+  }else{
+   const {error:insertError}=await db.from("test_dcs_monthly_inputs").insert(item);
+   if(insertError)throw insertError;
+  }
+ }
+ // Update the active configuration only when a configuration row exists.
+ if(generationConfig){
+  const old=generationConfig;
+  const {error:updateError}=await db.from("test_dcs_generation_configs")
+   .update({
+    generation_settings:{
+     ...(old.generation_settings||{}),
+     assessment_months:settings.month_count,
+     output_type:"schedule_matrix"
+    },
+    financial_period_settings:{
+     ...(old.financial_period_settings||{}),
+     first_assessment_month:settings.first_month+"-01",
+     assessment_month_count:settings.month_count
+    },
+    sales_settings:{
+     ...(old.sales_settings||{}),
+     cash_sales_percentage:settings.cash_sales_percentage,
+     credit_sales_percentage:settings.credit_sales_percentage
+    },
+    collection_settings:{
+     ...(old.collection_settings||{}),
+     current_month_collection_percentage:settings.current_month_collection_percentage,
+     following_month_percentage:settings.following_month_percentage,
+     second_month_percentage:settings.second_month_percentage,
+     write_off_percentage:settings.write_off_percentage,
+     settlement_discount_percentage:settings.settlement_discount_percentage
+    }
+   }).eq("id",old.id);
+  if(updateError)throw updateError;
+  await loadGenerationConfig();
+ }
+ showMessage("inputsMessage",`Saved ${payload.length} monthly input records.`, "info");
+}
+$("saveInputsButton").addEventListener("click",async()=>{
+ const b=$("saveInputsButton");
+ setBusy(b,true,"Saving inputs…");
+ clearMessage("inputsMessage");
+ try{await saveMonthlyInputs()}
+ catch(err){showMessage("inputsMessage",err.message||String(err),"error")}
+ finally{setBusy(b,false)}
+});
+
+/* -------------------------------------------------------
+   DASHBOARD
+------------------------------------------------------- */
 async function loadDashboard(){
- const [a,v,d]=await Promise.all([db.from("test_dcs_activities").select("id,activity_name,target_marks,activity_status,compatibility_status,created_at"),db.from("test_dcs_activity_versions").select("id,activity_id,version_number,total_marks,is_approved"),db.from("test_dcs_generated_documents").select("id,activity_id,document_type,is_final")]);
- const err=[a.error,v.error,d.error].find(Boolean);if(err){showMessage("dashboardMessage","Database read failed: "+err.message,"error");return}
- $("statActivities").textContent=a.data.length;$("statVersions").textContent=v.data.length;$("statDocuments").textContent=d.data.length;
- $("recentActivities").innerHTML=a.data.length?`<div class="table-wrap"><table><thead><tr><th>Assessment</th><th>Marks</th><th>Status</th><th>Compatibility</th></tr></thead><tbody>${a.data.map(x=>`<tr><td>${escapeHtml(x.activity_name)}</td><td>${x.target_marks}</td><td>${escapeHtml(x.activity_status)}</td><td>${escapeHtml(x.compatibility_status||"—")}</td></tr>`).join("")}</tbody></table></div>`:"No assessments found.";
- const act=a.data.find(x=>x.id===ACTIVITY_ID);if(act)$("generatorContent").innerHTML=`<strong>${escapeHtml(act.activity_name)}</strong><p>Target: ${act.target_marks} marks · Status: ${escapeHtml(act.activity_status)} · Validation: ${escapeHtml(act.compatibility_status||"—")}</p>`;
+ const [a,v,d]=await Promise.all([
+  db.from("test_dcs_activities").select("id,activity_name,target_marks,activity_status,compatibility_status,created_at"),
+  db.from("test_dcs_activity_versions").select("id,activity_id,version_number,total_marks,is_approved"),
+  db.from("test_dcs_generated_documents").select("id,activity_id,document_type,is_final")
+ ]);
+ const err=[a.error,v.error,d.error].find(Boolean);
+ if(err){showMessage("dashboardMessage",err.message,"error");return}
+ $("statActivities").textContent=(a.data||[]).length;
+ $("statVersions").textContent=(v.data||[]).length;
+ $("statDocuments").textContent=(d.data||[]).length;
+ $("recentActivities").innerHTML=a.data?.length?
+ `<div class="table-wrap"><table><thead><tr><th>Assessment</th><th>Target marks</th><th>Status</th><th>Compatibility</th><th></th></tr></thead><tbody>${
+ a.data.map(x=>`<tr>
+ <td>${escapeHtml(x.activity_name)}</td><td>${x.target_marks}</td>
+ <td>${escapeHtml(x.activity_status)}</td><td>${escapeHtml(x.compatibility_status||"—")}</td>
+ <td><button class="secondary" data-open-activity="${x.id}">Open</button></td>
+ </tr>`).join("")
+ }</tbody></table></div>`:"No assessments found.";
+ $("recentActivities").querySelectorAll("[data-open-activity]").forEach(b=>{
+  b.addEventListener("click",async()=>{
+   $("assessmentSelect").value=b.dataset.openActivity;
+   await selectAssessment(b.dataset.openActivity);
+   showPage("generator");
+  });
+ });
 }
 
+/* -------------------------------------------------------
+   PREVIEW SCHEDULE
+------------------------------------------------------- */
 function renderPreview(preview){
- if(!preview||typeof preview!=="object")return "No valid preview data was returned.";
- const rows=Array.isArray(preview.rows)?preview.rows:[],months=rows.length&&Array.isArray(rows[0].cells)?[...new Set(rows.flatMap(r=>(r.cells||[]).map(c=>c.collection_month)))]:[];
- let html=`<div class="row"><strong>Schedule calculation results</strong><span class="pill">${preview.valid===true?"Valid":"Review required"}</span></div><div class="table-wrap"><table class="schedule"><thead><tr><th>Source month</th><th>Credit sales</th>${months.map(m=>`<th>${escapeHtml(dateLabel(m))}</th>`).join("")}<th>Row gross total</th><th>Discount</th><th>Cash received</th></tr></thead><tbody>`;
- rows.forEach(row=>{const cells=row.cells||[];html+=`<tr><td>${escapeHtml(dateLabel(row.source_month))}</td><td>${money(row.credit_sales)}</td>`;months.forEach(month=>{const cell=cells.find(c=>c.collection_month===month);html+=`<td>${cell?money(cell.gross_collection):"—"}</td>`});html+=`<td>${money(row.row_gross_total)}</td><td>${money(row.row_discount_total)}</td><td>${money(row.row_cash_total)}</td></tr>`});
- html+=`</tbody></table></div><div class="stats"><div class="stat"><small>Total gross collections</small><strong>${money(preview.total_gross_collections)}</strong></div><div class="stat"><small>Settlement discounts</small><strong>${money(preview.total_settlement_discount)}</strong></div><div class="stat"><small>Total cash received</small><strong>${money(preview.total_cash_received)}</strong></div></div>`;
- if(preview.errors)html+=`<h4>Validation errors</h4><pre>${escapeHtml(JSON.stringify(preview.errors,null,2))}</pre>`;
+ if(!preview||typeof preview!=="object")return "No preview data was returned.";
+ const rows=Array.isArray(preview.rows)?preview.rows:[];
+ const months=rows.length&&Array.isArray(rows[0].cells)?
+  [...new Set(rows.flatMap(r=>(r.cells||[]).map(c=>c.collection_month)))]:[];
+ let html=`<div class="row"><strong>Schedule calculation results</strong>
+ <span class="pill">${preview.valid===true?"Valid":"Review required"}</span></div>`;
+ if(rows.length){
+  html+=`<div class="table-wrap"><table class="schedule-table"><thead><tr>
+  <th>Source month</th><th>Credit sales</th>
+  ${months.map(m=>`<th>${escapeHtml(dateLabel(m))}</th>`).join("")}
+  <th>Gross total</th><th>Discount</th><th>Cash received</th></tr></thead><tbody>`;
+  rows.forEach(row=>{
+   const cells=row.cells||[];
+   html+=`<tr><td>${escapeHtml(dateLabel(row.source_month))}</td><td>${money(row.credit_sales)}</td>`;
+   months.forEach(month=>{
+    const cell=cells.find(c=>c.collection_month===month);
+    html+=`<td>${cell?money(cell.gross_collection):"—"}</td>`;
+   });
+   html+=`<td>${money(row.row_gross_total)}</td><td>${money(row.row_discount_total)}</td><td>${money(row.row_cash_total)}</td></tr>`;
+  });
+  html+="</tbody></table></div>";
+ }
+ html+=`<div class="stats">
+ <div class="stat"><small>Gross collections</small><strong>${money(preview.total_gross_collections)}</strong></div>
+ <div class="stat"><small>Settlement discounts</small><strong>${money(preview.total_settlement_discount)}</strong></div>
+ <div class="stat"><small>Cash received</small><strong>${money(preview.total_cash_received)}</strong></div>
+ </div>`;
+ if(preview.errors)html+=`<h4>Errors</h4><pre>${escapeHtml(JSON.stringify(preview.errors,null,2))}</pre>`;
  if(preview.warnings)html+=`<h4>Warnings</h4><pre>${escapeHtml(JSON.stringify(preview.warnings,null,2))}</pre>`;
- return html+`<details><summary>View complete preview data</summary><pre>${escapeHtml(JSON.stringify(preview,null,2))}</pre></details>`;
+ html+=`<details><summary>Complete preview response</summary><pre>${escapeHtml(JSON.stringify(preview,null,2))}</pre></details>`;
+ return html;
 }
 async function previewSchedule(){
- const b=$("previewButton");setBusy(b,true,"Calculating…");clearMessage("previewMessage");$("previewContent").textContent="Calculating schedule…";
- try{const {data,error}=await db.rpc("test_dcs_preview_schedule_matrix",{p_activity_id:ACTIVITY_ID});if(error)throw error;latestPreview=data;$("previewContent").innerHTML=renderPreview(data);showMessage("previewMessage",data?.valid===true?"Schedule preview completed successfully.":"The preview returned validation issues. Review the results before creating a version.",data?.valid===true?"info":"warning")}
- catch(err){latestPreview=null;$("previewContent").textContent="Preview failed.";showMessage("previewMessage","Preview error: "+(err.message||String(err)),"error")}
- finally{setBusy(b,false)}
+ if(!currentActivityId)throw new Error("Select an assessment first.");
+ const b=$("previewButton");
+ setBusy(b,true,"Calculating…");
+ clearMessage("previewMessage");
+ $("previewContent").textContent="Calculating schedule…";
+ try{
+  const {data,error}=await db.rpc("test_dcs_preview_schedule_matrix",{
+   p_activity_id:currentActivityId
+  });
+  if(error)throw error;
+  latestPreview=data;
+  $("previewContent").innerHTML=renderPreview(data);
+  showMessage("previewMessage",
+   data?.valid===true?"Schedule preview completed successfully.":"Review the preview validation results.",
+   data?.valid===true?"info":"warning");
+ }catch(err){
+  latestPreview=null;
+  $("previewContent").textContent="Preview failed.";
+  showMessage("previewMessage",err.message||String(err),"error");
+ }finally{setBusy(b,false)}
 }
-$("previewButton").addEventListener("click",previewSchedule);
-$("refreshPreviewButton").addEventListener("click",async()=>{await loadAssessment();await previewSchedule()});
+$("previewButton").addEventListener("click",async()=>{
+ try{await previewSchedule()}
+ catch(err){showMessage("previewMessage",err.message,"error")}
+});
+$("refreshPreviewButton").addEventListener("click",async()=>{
+ try{
+  await loadActivityComponents();
+  await loadMonthlyInputs();
+  await previewSchedule();
+ }catch(err){showMessage("previewMessage",err.message,"error")}
+});
 
+/* -------------------------------------------------------
+   CREATE VERSION AND SAVE CELLS
+------------------------------------------------------- */
+async function loadLatestVersion(){
+ if(!currentActivityId)return;
+ const {data,error}=await db.from("test_dcs_activity_versions")
+  .select("id,version_number,total_marks,version_type,is_approved,created_at")
+  .eq("activity_id",currentActivityId)
+  .order("version_number",{ascending:false}).limit(1);
+ if(error)throw error;
+ const v=data?.[0];
+ if(!v){resetVersionState();return}
+ currentVersionId=v.id;
+ currentVersionNumber=v.version_number;
+ $("settingsVersion").textContent=currentVersionId;
+ $("versionInfo").innerHTML=`<strong>Selected version ${v.version_number}</strong>
+ <p>Total marks: ${v.total_marks}</p>
+ <p>Type: ${escapeHtml(v.version_type)}</p>
+ <p>Status: ${v.is_approved?"Approved":"Draft / Not approved"}</p>
+ <p class="small">${escapeHtml(v.id)}</p>`;
+ await refreshExistingDocumentStatus();
+}
 async function createVersion(){
- const b=$("createVersionButton");setBusy(b,true,"Creating version…");clearMessage("versionMessage");
- try{
-  const {data,error}=await db.rpc("test_dcs_create_assessment_version",{p_activity_id:ACTIVITY_ID});if(error)throw error;
-  if(!data||data.success!==true)throw new Error(data?.message||"Version creation was unsuccessful.");
-  currentVersionId=data.version_id;currentVersionNumber=data.version_number;documentGenerationValidated=false;
-  $("settingsVersion").textContent=currentVersionId;$("generateQuestionPaperButton").disabled=true;$("generateMarkingGuidelineButton").disabled=true;
-  $("versionInfo").innerHTML=`<strong>Draft version created successfully.</strong><p>Version number: ${currentVersionNumber}</p><p>Version ID: ${escapeHtml(currentVersionId)}</p><p>Total marks: ${data.total_marks}</p><p>Approval status: Draft / Not approved</p>`;
-  $("saveCellsButton").disabled=false;showMessage("versionMessage",data.message||"Assessment version created successfully.","info");await loadDashboard();await loadLibrary();
- }catch(err){showMessage("versionMessage","Version creation failed: "+(err.message||String(err)),"error")}
- finally{setBusy(b,false)}
+ if(!currentActivityId)throw new Error("Select an assessment first.");
+ const codes=getSelectedCodes();
+ if(!codes.length)throw new Error("Select at least one component.");
+ const issues=checkComponentRules(codes);
+ if(issues.length)throw new Error(issues.join("\n"));
+ const total=selectedMarkTotal();
+ if(Number(currentActivity.target_marks)!==total){
+  if(!confirm(`Selected component marks total ${total}, while the assessment target is ${currentActivity.target_marks}.\n\nCreate the version anyway?`))return;
+ }
+ const {data,error}=await db.rpc("test_dcs_create_assessment_version",{
+  p_activity_id:currentActivityId
+ });
+ if(error)throw error;
+ if(!data||data.success!==true)throw new Error(data?.message||"Version creation was unsuccessful.");
+ currentVersionId=data.version_id;
+ currentVersionNumber=data.version_number;
+ documentGenerationValidated=false;
+ $("settingsVersion").textContent=currentVersionId;
+ $("versionInfo").innerHTML=`<strong>Draft version created</strong>
+ <p>Version number: ${currentVersionNumber}</p>
+ <p>Total marks: ${data.total_marks}</p>
+ <p class="small">${escapeHtml(currentVersionId)}</p>`;
+ $("saveCellsButton").disabled=false;
+ $("generateQuestionPaperButton").disabled=true;
+ $("generateMarkingGuidelineButton").disabled=true;
+ showMessage("versionMessage",data.message||"Draft version created successfully.","info");
+ await loadDashboard();
+ await loadLibrary();
 }
-$("createVersionButton").addEventListener("click",()=>{if(confirm("Create a new draft assessment version?"))createVersion()});
-
+$("createVersionButton").addEventListener("click",async()=>{
+ const b=$("createVersionButton");
+ setBusy(b,true,"Creating version…");
+ clearMessage("versionMessage");
+ try{
+  if(!confirm("Create a new draft version for this assessment?"))return;
+  await saveComponentSelection();
+  await saveMonthlyInputs();
+  await createVersion();
+ }catch(err){showMessage("versionMessage",err.message||String(err),"error")}
+ finally{setBusy(b,false)}
+});
 async function saveScheduleCells(){
- if(!currentVersionId){showMessage("versionMessage","Create a draft assessment version first.","warning");return}
- const b=$("saveCellsButton");setBusy(b,true,"Saving schedule cells…");clearMessage("versionMessage");
+ if(!currentActivityId||!currentVersionId)throw new Error("Create a draft version first.");
+ const {data,error}=await db.rpc("test_dcs_save_schedule_cells",{
+  p_activity_id:currentActivityId,
+  p_version_id:currentVersionId
+ });
+ if(error)throw error;
+ if(!data||data.success!==true)throw new Error(data?.message||"Schedule cells could not be saved.");
+ showMessage("versionMessage",
+  `${data.message||"Schedule cells saved."}\nInserted cells: ${data.inserted_cells??"—"}\nGross collections: ${money(data.total_gross_collections)}\nSettlement discount: ${money(data.total_settlement_discount)}\nCash received: ${money(data.total_cash_received)}`,
+  "info");
+ $("saveCellsButton").disabled=true;
+ await loadScheduleCells();
+}
+$("saveCellsButton").addEventListener("click",async()=>{
+ const b=$("saveCellsButton");
+ setBusy(b,true,"Saving cells…");
+ clearMessage("versionMessage");
  try{
-  const {data,error}=await db.rpc("test_dcs_save_schedule_cells",{p_activity_id:ACTIVITY_ID,p_version_id:currentVersionId});if(error)throw error;
-  if(!data||data.success!==true)throw new Error(data?.message||"Schedule cells could not be saved.");
-  showMessage("versionMessage",`${data.message||"Schedule cells saved successfully."}\nInserted cells: ${data.inserted_cells}\nGross collections: ${money(data.total_gross_collections)}\nSettlement discount: ${money(data.total_settlement_discount)}\nCash received: ${money(data.total_cash_received)}`,"info");
-  $("saveCellsButton").disabled=true;await loadDashboard();await loadLibrary();
- }catch(err){showMessage("versionMessage","Saving schedule cells failed: "+(err.message||String(err)),"error")}
+  if(!confirm("Save calculated schedule cells to this draft version?"))return;
+  await saveScheduleCells();
+ }catch(err){showMessage("versionMessage",err.message||String(err),"error")}
  finally{setBusy(b,false)}
-}
-$("saveCellsButton").addEventListener("click",()=>{if(confirm("Save the calculated schedule cells to this draft version?"))saveScheduleCells()});
+});
 
-const MARKING_ALLOCATIONS=[
- {code:"DCS006",name:"Calculate credit sales using cash sales percentage",id:"f5734835-da77-40e6-bf68-3f547c3f44b2",rules:["CALC_STEP","CALC_STEP","CALC_STEP"],marks:6},
- {code:"DCS014",name:"Calculate current-month collections",id:"3acd9c72-9831-4f70-95db-4fa190bbfabf",rules:["CALC_STEP","CALC_STEP","CALC_STEP"],marks:6},
- {code:"DCS017",name:"Calculate following-month collections",id:"b748e60e-b408-4cf8-8d17-4e2ca8260440",rules:["CALC_STEP","CALC_STEP","CALC_STEP"],marks:6},
- {code:"DCS010",name:"Transfer supplied credit sales",id:"bba71666-f02b-4435-a77f-c2f0a4286536",rules:["COPY01"],marks:1},
- {code:"DCS025",name:"Calculate all schedule totals",id:"f4bb5d58-f2c3-4dbc-88a4-27e8b8979d17",rules:["TOTAL01"],marks:1}
-];
-function renderMarkingAllocations(results=[]){
- const map=new Map(results.map(x=>[x.code,x])),total=MARKING_ALLOCATIONS.reduce((s,x)=>s+x.marks,0);
- $("markingApprovalContent").innerHTML=`<div class="table-wrap"><table><thead><tr><th>Component</th><th>Assessment component</th><th>Marking rule</th><th>Marks</th><th>Validation</th></tr></thead><tbody>${MARKING_ALLOCATIONS.map(a=>`<tr><td><strong>${a.code}</strong></td><td>${escapeHtml(a.name)}</td><td>${a.rules.map(escapeHtml).join(", ")}</td><td>${a.marks}</td><td>${escapeHtml(map.get(a.code)?.status||"Not checked")}</td></tr>`).join("")}</tbody><tfoot><tr><th colspan="3">Total allocated marks</th><th>${total}/20</th><th></th></tr></tfoot></table></div>`;
+/* -------------------------------------------------------
+   INDIVIDUAL SCHEDULE-CELL CONTROLS
+------------------------------------------------------- */
+async function loadScheduleCells(){
+ if(!currentActivityId||!currentVersionId){
+  $("scheduleCellsContent").textContent="Create a version first.";
+  return;
+ }
+ const {data,error}=await db.from("test_dcs_schedule_cells")
+  .select("*").eq("activity_id",currentActivityId)
+  .eq("version_id",currentVersionId)
+  .order("source_month").order("collection_month");
+ if(error)throw error;
+ scheduleCells=data||[];
+ renderScheduleCells();
 }
-function rpcIsValid(data){return data&&data.valid===true}
-async function checkMarkingAllocations(){
- const b=$("checkMarkingButton"),approve=$("approveMarkingButton");setBusy(b,true,"Checking allocations…");approve.disabled=true;markingAllocationsChecked=false;clearMessage("markingApprovalMessage");
- const results=[];
+function renderScheduleCells(){
+ if(!scheduleCells.length){
+  $("scheduleCellsContent").textContent="No schedule cells found. Save schedule cells first.";
+  return;
+ }
+ $("scheduleCellsContent").innerHTML=`<div class="table-wrap"><table class="schedule-table">
+ <thead><tr><th>Source month</th><th>Collection month</th><th>Type</th><th>Credit sales</th>
+ <th>Collection %</th><th>Gross collection</th><th>Discount</th><th>Cash received</th><th>Learner cell</th><th>Shaded</th></tr></thead><tbody>
+ ${scheduleCells.map(c=>`<tr data-cell-id="${c.id}">
+ <td>${escapeHtml(dateLabel(c.source_month))}</td>
+ <td>${escapeHtml(dateLabel(c.collection_month))}</td>
+ <td>${escapeHtml(c.cell_type)}</td>
+ <td>${money(c.credit_sales)}</td>
+ <td>${percentage(c.collection_percentage)}</td>
+ <td>${money(c.gross_collection)}</td>
+ <td>${money(c.discount_amount)}</td>
+ <td>${money(c.cash_received)}</td>
+ <td><label><input type="checkbox" data-cell-field="is_given_to_learner" ${c.is_given_to_learner?"checked":""}> Give to learner</label></td>
+ <td><label><input type="checkbox" data-cell-field="is_shaded" ${c.is_shaded?"checked":""}> Shade cell</label></td>
+ </tr>`).join("")}
+ </tbody></table></div>`;
+ $("scheduleCellsContent").querySelectorAll("tr[data-cell-id]").forEach(row=>{
+  row.querySelectorAll("input").forEach(input=>{
+   input.addEventListener("change",()=>{
+    const cell=scheduleCells.find(c=>c.id===row.dataset.cellId);
+    if(cell)cell[input.dataset.cellField]=input.checked;
+   });
+  });
+ });
+}
+$("loadCellsButton").addEventListener("click",async()=>{
+ try{await loadScheduleCells()}
+ catch(err){showMessage("cellMessage",err.message,"error")}
+});
+$("saveCellSelectionsButton").addEventListener("click",async()=>{
+ const b=$("saveCellSelectionsButton");
+ setBusy(b,true,"Saving cell selections…");
+ clearMessage("cellMessage");
  try{
-  const {data:sd,error:se}=await db.auth.getSession();if(se)throw se;if(!sd.session)throw new Error("Your administrator session has expired. Please sign in again.");
-  for(const a of MARKING_ALLOCATIONS){
-   const {data,error}=await db.rpc("test_dcs_propose_marking_allocation",{p_activity_component_id:a.id,p_rule_codes:[...a.rules]});
-   if(error)throw new Error(a.code+": "+error.message);
-   if(!rpcIsValid(data))throw new Error(a.code+" did not pass validation. "+JSON.stringify(data));
-   if(Number(data.proposed_marks)!==a.marks||Number(data.selected_marks)!==a.marks)throw new Error(a.code+" has an unexpected mark allocation.");
-   if(a.rules.length===3&&Number(data.calculation_count)!==3)throw new Error(a.code+" must contain three separate calculation allocations.");
-   results.push({code:a.code,status:"Valid"});renderMarkingAllocations(results);
+  if(!currentVersionId)throw new Error("Select a version first.");
+  for(const cell of scheduleCells){
+   const {error}=await db.from("test_dcs_schedule_cells")
+    .update({
+     is_given_to_learner:!!cell.is_given_to_learner,
+     is_shaded:!!cell.is_shaded
+    }).eq("id",cell.id)
+    .eq("activity_id",currentActivityId)
+    .eq("version_id",currentVersionId);
+   if(error)throw error;
   }
-  markingAllocationsChecked=true;approve.disabled=false;showMessage("markingApprovalMessage","All five marking allocations passed validation. The total is 20/20 marks. You can now approve the allocations.","info");
- }catch(err){markingAllocationsChecked=false;approve.disabled=true;showMessage("markingApprovalMessage","Allocation check failed: "+(err.message||String(err)),"error")}
+  showMessage("cellMessage",`Saved individual selections for ${scheduleCells.length} schedule cells.`,"info");
+  await loadScheduleCells();
+ }catch(err){showMessage("cellMessage",err.message||String(err),"error")}
  finally{setBusy(b,false)}
-}
-async function approveAllMarkingAllocations(){
- if(!markingAllocationsChecked){showMessage("markingApprovalMessage","Please check all five allocations before approving them.","warning");return}
- const b=$("approveMarkingButton"),check=$("checkMarkingButton");
- if(!confirm("Approve all five marking allocations?\n\nDCS006: 6 marks\nDCS014: 6 marks\nDCS017: 6 marks\nDCS010: 1 mark\nDCS025: 1 mark\n\nTotal: 20 marks"))return;
- setBusy(b,true,"Approving allocations…");check.disabled=true;clearMessage("markingApprovalMessage");
- const results=[];let approved=0,already=0;
- try{
-  const {data:sd,error:se}=await db.auth.getSession();if(se)throw se;if(!sd.session)throw new Error("Your administrator session has expired.");
-  for(const a of MARKING_ALLOCATIONS){
-   const {data:existing,error:existingError}=await db.rpc("test_dcs_validate_component_marking_breakdowns",{p_activity_component_id:a.id});
-   if(!existingError&&rpcIsValid(existing)){already++;results.push({code:a.code,status:"Already approved"});renderMarkingAllocations(results);continue}
-   const {data,error}=await db.rpc("test_dcs_approve_marking_allocation",{p_activity_component_id:a.id,p_rule_codes:[...a.rules],p_approved:true});
-   if(error)throw new Error(a.code+" approval failed: "+error.message);
-   if(!data||data.valid!==true||data.approved!==true)throw new Error(a.code+" was not confirmed as approved: "+JSON.stringify(data));
-   const {data:vd,error:ve}=await db.rpc("test_dcs_validate_component_marking_breakdowns",{p_activity_component_id:a.id});
-   if(ve||!rpcIsValid(vd))throw new Error(a.code+" approval validation failed: "+JSON.stringify(ve||vd));
-   approved++;results.push({code:a.code,status:"Approved and validated"});renderMarkingAllocations(results);
-  }
-  showMessage("markingApprovalMessage","Marking allocation process completed.\nNewly approved: "+approved+"\nAlready approved: "+already+"\nTotal validated: "+(approved+already)+"/5\nTotal marks: 20/20.","info");
-  markingAllocationsChecked=false;b.disabled=true;
- }catch(err){showMessage("markingApprovalMessage","Approval process stopped: "+err.message+"\n\nSome allocations may already have been approved. Use Check Allocations before retrying.","error");markingAllocationsChecked=false;b.disabled=true}
- finally{setBusy(b,false);check.disabled=false}
-}
-$("checkMarkingButton").addEventListener("click",checkMarkingAllocations);
-$("approveMarkingButton").addEventListener("click",approveAllMarkingAllocations);
-renderMarkingAllocations();
+});
 
-/* DOCUMENT VALIDATION: supports a version with its first document already generated. */
+/* -------------------------------------------------------
+   DOCUMENT GENERATION VALIDATION
+------------------------------------------------------- */
+async function getExistingDocuments(){
+ const {data,error}=await db.from("test_dcs_generated_documents")
+  .select("id,document_type,version_id")
+  .eq("activity_id",currentActivityId)
+  .eq("version_id",currentVersionId);
+ if(error)throw error;
+ return data||[];
+}
+async function refreshExistingDocumentStatus(){
+ if(!currentActivityId||!currentVersionId)return;
+ try{
+  const docs=await getExistingDocuments();
+  const q=docs.some(d=>d.document_type==="question_paper");
+  const g=docs.some(d=>d.document_type==="marking_guideline");
+  $("generateQuestionPaperButton").textContent=q?"Question Paper Already Generated":"Generate Question Paper";
+  $("generateMarkingGuidelineButton").textContent=g?"Marking Guideline Already Generated":"Generate Detailed Marking Guideline";
+  $("generateQuestionPaperButton").dataset.generated=String(q);
+  $("generateMarkingGuidelineButton").dataset.generated=String(g);
+  $("generationStatus").textContent=q&&g?
+   "Both documents have been generated and are stored in the Test Library.":
+   q?"The question paper is stored. The marking guideline can still be generated.":
+   g?"The marking guideline is stored. The question paper can still be generated.":
+   "No documents have been generated for this version.";
+  updateGenerationButtons();
+ }catch(err){
+  $("generationStatus").textContent="Could not check existing documents: "+err.message;
+ }
+}
 function updateGenerationButtons(){
  const enabled=documentGenerationValidated&&!generationInProgress;
  $("generateQuestionPaperButton").disabled=!enabled||$("generateQuestionPaperButton").dataset.generated==="true";
  $("generateMarkingGuidelineButton").disabled=!enabled||$("generateMarkingGuidelineButton").dataset.generated==="true";
 }
-async function validateDocumentGeneration(){
- const b=$("validateDocumentsButton");
- if(!currentUser){showMessage("documentValidationMessage","You must be signed in as an administrator.","error");return}
- if(!currentVersionId){showMessage("documentValidationMessage","No assessment version is selected.","warning");return}
- setBusy(b,true,"Validating document generation…");clearMessage("documentValidationMessage");documentGenerationValidated=false;updateGenerationButtons();
- $("documentValidationResult").innerHTML='<div class="notice">Checking administrator session and existing documents…</div>';
- try{
-  await checkAdministratorSession();
-  const existing=await getExistingDocuments();
-  let result,validationPassed=false;
-
-  if(existing.length===0){
-   result=await callGenerationRpc("test_dcs_validate_document_generation",{p_activity_id:ACTIVITY_ID,p_version_id:currentVersionId});
-   validationPassed=result?.success===true||result?.valid===true||result?.ready_to_generate===true;
-  }else{
-   /*
-    The original validation function rejects any version with an existing
-    document. For the second document, verify the draft authorisation and
-    generation data instead. Do not re-run the first-document validation.
-   */
-   const authorised=await callGenerationRpc("test_dcs_generation_authorize",{p_activity_id:ACTIVITY_ID,p_version_id:currentVersionId});
-   if(authorised!==true)throw new Error("The database did not authorise this draft version.");
-   const raw=await callGenerationRpc("test_dcs_generation_get_data",{p_activity_id:ACTIVITY_ID,p_version_id:currentVersionId});
-   if(!raw||!Array.isArray(raw.monthly_inputs)||!Array.isArray(raw.schedule_cells))throw new Error("The database did not return the required generation data.");
-   if(raw.monthly_inputs.length!==3||raw.schedule_cells.length!==12)throw new Error("Generation data check failed. Monthly inputs: "+raw.monthly_inputs.length+"; schedule cells: "+raw.schedule_cells.length+".");
-   result={success:true,message:"Existing document detected. Draft authorisation and generation data checks passed.",existing_documents:existing.map(d=>({id:d.id,document_type:d.document_type})),monthly_inputs:raw.monthly_inputs.length,schedule_cells:raw.schedule_cells.length};
-   validationPassed=true;
-  }
-  if(validationPassed){
-   documentGenerationValidated=true;
-   showMessage("documentValidationMessage",existing.length?"The existing document was recognised. The remaining document is ready for generation.":"Document generation validation passed. You may now generate either document.","info");
-  }else{
-   showMessage("documentValidationMessage","Validation did not confirm that this version is ready. Review the response below.","warning");
-  }
-  $("documentValidationResult").innerHTML=`<div class="doc-section"><strong>Validation response</strong><p>Assessment ID: ${escapeHtml(ACTIVITY_ID)}</p><p>Version number: ${currentVersionNumber}</p><p>Version ID: ${escapeHtml(currentVersionId)}</p><pre>${escapeHtml(JSON.stringify(result,null,2))}</pre></div>`;
-  updateGenerationButtons();
- }catch(err){
-  documentGenerationValidated=false;updateGenerationButtons();
-  showMessage("documentValidationMessage","Document generation validation failed: "+(err.message||String(err)),"error");
-  $("documentValidationResult").innerHTML="";
- }finally{setBusy(b,false)}
+async function callGenerationRpc(name,args){
+ const {data,error}=await db.rpc(name,args);
+ if(error)throw error;
+ return data;
 }
-$("validateDocumentsButton").addEventListener("click",validateDocumentGeneration);
+async function validateDocumentGeneration(){
+ if(!currentActivityId||!currentVersionId)
+  throw new Error("Select an assessment and create a version first.");
+ await checkAdministratorSession();
+ const existing=await getExistingDocuments();
+ let result;
+ let passed=false;
+ if(existing.length===0){
+  result=await callGenerationRpc("test_dcs_validate_document_generation",{
+   p_activity_id:currentActivityId,p_version_id:currentVersionId
+  });
+  passed=result?.success===true||result?.valid===true||result?.ready_to_generate===true;
+ }else{
+  const authorised=await callGenerationRpc("test_dcs_generation_authorize",{
+   p_activity_id:currentActivityId,p_version_id:currentVersionId
+  });
+  if(authorised!==true)throw new Error("The database did not authorise this draft version.");
+  const raw=await callGenerationRpc("test_dcs_generation_get_data",{
+   p_activity_id:currentActivityId,p_version_id:currentVersionId
+  });
+  if(!raw)throw new Error("The database returned no generation data.");
+  result={
+   success:true,
+   message:"Existing document detected. Draft authorisation and generation data checks passed.",
+   existing_documents:existing.map(d=>d.document_type)
+  };
+  passed=true;
+ }
+ if(!passed)throw new Error("The database did not confirm that this version is ready. Response: "+JSON.stringify(result));
+ return result;
+}
+$("validateDocumentsButton").addEventListener("click",async()=>{
+ const b=$("validateDocumentsButton");
+ setBusy(b,true,"Validating…");
+ clearMessage("documentValidationMessage");
+ documentGenerationValidated=false;
+ updateGenerationButtons();
+ try{
+  const result=await validateDocumentGeneration();
+  documentGenerationValidated=true;
+  $("documentValidationInfo").innerHTML=`Assessment: ${escapeHtml(currentActivity.activity_name)}<br>Version: ${currentVersionNumber}<br>Version ID: ${escapeHtml(currentVersionId)}`;
+  $("documentValidationResult").innerHTML=`<pre>${escapeHtml(JSON.stringify(result,null,2))}</pre>`;
+  showMessage("documentValidationMessage","Document generation validation passed.","info");
+ }catch(err){
+  showMessage("documentValidationMessage",err.message||String(err),"error");
+  $("documentValidationResult").innerHTML="";
+ }finally{
+  setBusy(b,false);
+  updateGenerationButtons();
+ }
+});
 
+/* -------------------------------------------------------
+   BUILD DOCUMENT CONTENT FROM SELECTED DATA
+------------------------------------------------------- */
+function getComponentDetails(){
+ return components.filter(c=>selectedComponents.has(c.id)).map(c=>({
+  component_id:c.id,
+  code:c.component_code,
+  name:c.component_name,
+  description:c.description,
+  category:c.category,
+  component_type:c.component_type,
+  selected_marks:Number(selectedComponents.get(c.id)?.selected_marks||0),
+  selected_settings:selectedComponents.get(c.id)?.selected_settings||{}
+ }));
+}
 function buildGenerationData(raw){
- const monthlyInputs=raw?.monthly_inputs||[],cells=raw?.schedule_cells||[],steps=raw?.calculation_steps||[];
- if(monthlyInputs.length!==3)throw new Error("Expected three monthly input records. Found "+monthlyInputs.length+".");
- if(cells.length!==12)throw new Error("Expected 12 saved schedule cells. Found "+cells.length+".");
- const months=monthlyInputs.map(m=>({date:m.month_date,month:monthName(m.month_date),total_sales:Number(m.total_sales),cash_sales_percentage:Number(m.cash_sales_percentage),credit_sales_percentage:Number(m.credit_sales_percentage),cash_sales:roundMoney(Number(m.total_sales)*Number(m.cash_sales_percentage)/100),credit_sales:roundMoney(Number(m.total_sales)*Number(m.credit_sales_percentage)/100)}));
- const monthDates=["2025-06-01","2025-07-01","2025-08-01","2025-09-01","2025-10-01","2025-11-01"],monthLabels=monthDates.map(monthName);
+ const monthlyInputs=raw?.monthly_inputs||[];
+ const cells=raw?.schedule_cells||[];
+ const steps=raw?.calculation_steps||[];
+ if(!Array.isArray(monthlyInputs)||!Array.isArray(cells))
+  throw new Error("The database generation response is missing monthly inputs or schedule cells.");
+ const months=monthlyInputs.map(m=>({
+  date:m.month_date,
+  month:dateLabel(m.month_date),
+  total_sales:Number(m.total_sales||0),
+  cash_sales_percentage:Number(m.cash_sales_percentage||0),
+  credit_sales_percentage:Number(m.credit_sales_percentage||0),
+  cash_sales:Number(m.cash_sales_amount??(Number(m.total_sales||0)*Number(m.cash_sales_percentage||0)/100)),
+  credit_sales:Number(m.credit_sales_amount??(Number(m.total_sales||0)*Number(m.credit_sales_percentage||0)/100))
+ }));
+ const collectionMonths=[...new Set(cells.map(c=>c.collection_month).filter(Boolean))].sort();
  const rows=months.map(m=>{
-  const rc=cells.filter(c=>c.source_month===m.date),collectionMap={},shadedMonths={};
-  rc.forEach(c=>{if(c.cell_type==="write_off")return;const key=monthName(c.collection_month);collectionMap[key]=c.is_given_to_learner===true?Number(c.gross_collection):null;shadedMonths[key]=c.is_shaded===true});
-  const wo=rc.find(c=>c.cell_type==="write_off");
-  return{source_month:m.month,source_date:m.date,credit_sales:m.credit_sales,collections:collectionMap,shaded_months:shadedMonths,write_off:wo?.is_given_to_learner===true?Number(wo.expected_value||wo.gross_collection||0):null,write_off_shaded:wo?.is_shaded===true,cells:rc};
+  const rc=cells.filter(c=>c.source_month===m.date);
+  const collections={};
+  const shaded={};
+  const given={};
+  rc.forEach(c=>{
+   const key=dateLabel(c.collection_month);
+   collections[key]=c.is_given_to_learner?null:Number(c.gross_collection||0);
+   shaded[key]=!!c.is_shaded;
+   given[key]=!!c.is_given_to_learner;
+  });
+  return{
+   source_month:m.month,source_date:m.date,
+   credit_sales:m.credit_sales,
+   collections,shaded_months:shaded,given_cells:given,
+   cells:rc
+  };
  });
- const rowTotals=months.map(m=>{const rc=cells.filter(c=>c.source_month===m.date);return{source_month:m.month,gross_collection:roundMoney(rc.reduce((s,c)=>s+Number(c.gross_collection||0),0)),discount:roundMoney(rc.reduce((s,c)=>s+Number(c.discount_amount||0),0)),cash_received:roundMoney(rc.reduce((s,c)=>s+Number(c.cash_received||0),0))}});
- const monthlyTotals=monthDates.map(date=>{const mc=cells.filter(c=>c.collection_month===date);return{month:monthName(date),gross_collection:roundMoney(mc.reduce((s,c)=>s+Number(c.gross_collection||0),0)),discount:roundMoney(mc.reduce((s,c)=>s+Number(c.discount_amount||0),0)),cash_received:roundMoney(mc.reduce((s,c)=>s+Number(c.cash_received||0),0))}});
- const grandTotals={gross_collections:roundMoney(cells.reduce((s,c)=>s+Number(c.gross_collection||0),0)),settlement_discounts:roundMoney(cells.reduce((s,c)=>s+Number(c.discount_amount||0),0)),cash_received:roundMoney(cells.reduce((s,c)=>s+Number(c.cash_received||0),0))};
- const totalWriteOffs=roundMoney(cells.filter(c=>c.cell_type==="write_off").reduce((s,c)=>s+Number(c.expected_value||c.gross_collection||0),0));
- const currentCalculations=[],followingCalculations=[];
- months.forEach(m=>{
-  const cc=cells.find(c=>c.source_month===m.date&&Number(c.collection_percentage)===45);
-  const fc=cells.find(c=>c.source_month===m.date&&Number(c.collection_percentage)===35);
-  if(cc){const gross=Number(cc.gross_collection),discount=Number(cc.discount_amount),cash=Number(cc.cash_received),st=steps.filter(s=>s.schedule_cell_id===cc.id).sort((a,b)=>Number(a.step_number)-Number(b.step_number));currentCalculations.push({source_month:m.month,collection_month:monthName(cc.collection_month),credit_sales:m.credit_sales,percentage:45,gross_collection:gross,discount,cash_received:cash,formula:`${m.credit_sales.toFixed(2)} × 45 ÷ 100`,discount_formula:`${gross.toFixed(2)} × 5 ÷ 100`,final_formula:`${gross.toFixed(2)} − ${discount.toFixed(2)}`,stored_steps:st,marks:2})}
-  if(fc){const st=steps.filter(s=>s.schedule_cell_id===fc.id).sort((a,b)=>Number(a.step_number)-Number(b.step_number));followingCalculations.push({source_month:m.month,collection_month:monthName(fc.collection_month),credit_sales:m.credit_sales,percentage:35,collection_amount:Number(fc.cash_received),formula:`${m.credit_sales.toFixed(2)} × 35 ÷ 100`,stored_steps:st,marks:2})}
+ const rowTotals=months.map(m=>{
+  const rc=cells.filter(c=>c.source_month===m.date);
+  return{
+   source_month:m.month,
+   gross_collection:roundMoney(rc.reduce((s,c)=>s+Number(c.gross_collection||0),0)),
+   discount:roundMoney(rc.reduce((s,c)=>s+Number(c.discount_amount||0),0)),
+   cash_received:roundMoney(rc.reduce((s,c)=>s+Number(c.cash_received||0),0))
+  };
  });
- const transferAnswers=months.map(m=>({source_month:m.month,credit_sales:m.credit_sales}));
- const calculations={sales:months.map(m=>({month:m.month,total_sales:m.total_sales,cash_sales_percentage:m.cash_sales_percentage,credit_sales_percentage:m.credit_sales_percentage,cash_sales:m.cash_sales,credit_sales:m.credit_sales,cash_formula:`${m.total_sales.toFixed(2)} × ${m.cash_sales_percentage} ÷ 100`,credit_formula:`${m.total_sales.toFixed(2)} × ${m.credit_sales_percentage} ÷ 100`,marks:2})),current:currentCalculations,following:followingCalculations};
- return{monthlyInputs:months,cells,steps,months:monthLabels,rows,rowTotals,monthlyTotals,grandTotals,totalWriteOffs,transferAnswers,calculations};
+ const monthlyTotals=collectionMonths.map(date=>{
+  const mc=cells.filter(c=>c.collection_month===date);
+  return{
+   month:dateLabel(date),
+   gross_collection:roundMoney(mc.reduce((s,c)=>s+Number(c.gross_collection||0),0)),
+   discount:roundMoney(mc.reduce((s,c)=>s+Number(c.discount_amount||0),0)),
+   cash_received:roundMoney(mc.reduce((s,c)=>s+Number(c.cash_received||0),0))
+  };
+ });
+ const grandTotals={
+  gross_collections:roundMoney(cells.reduce((s,c)=>s+Number(c.gross_collection||0),0)),
+  settlement_discounts:roundMoney(cells.reduce((s,c)=>s+Number(c.discount_amount||0),0)),
+  cash_received:roundMoney(cells.reduce((s,c)=>s+Number(c.cash_received||0),0))
+ };
+ const writeOffs=cells.filter(c=>c.is_write_off||c.cell_type==="write_off");
+ const totalWriteOffs=roundMoney(writeOffs.reduce((s,c)=>s+Number(c.expected_value??c.gross_collection??0),0));
+ return{
+  monthlyInputs:months,cells,steps,months:collectionMonths.map(dateLabel),
+  rows,rowTotals,monthlyTotals,grandTotals,totalWriteOffs,
+  components:getComponentDetails(),
+  targetMarks:Number(currentActivity.target_marks||0),
+  selectedMarks:selectedMarkTotal(),
+  collectionSettings:getFinancialSettings()
+ };
 }
 function buildQuestionPaper(d){
- return{instructions:["Answer ALL questions.","Show all calculations.","All amounts are in South African rand (R).","Round off all calculations to TWO decimal places where necessary.","Use the information provided to complete the Debtors Collection Schedule.","The financial year ends on 31 August 2025."],sales_information:{months:d.monthlyInputs.map(m=>({month:m.month,total_sales:m.total_sales,cash_sales_percentage:m.cash_sales_percentage,credit_sales_percentage:m.credit_sales_percentage})),learner_calculations:["Calculate the cash sales for June, July and August 2025.","Calculate the credit sales for June, July and August 2025.","Transfer the credit sales figures to the Debtors Collection Schedule."]},collection_description:"The business allows debtors to settle their accounts according to the following collection pattern:",collection_rules:["45% of credit sales is collected in the month of sale. A 5% settlement discount is allowed on this collection.","35% of credit sales is collected in the month following the month of sale.","15% of credit sales is collected in the second month following the month of sale.","The remaining 5% is written off as irrecoverable in the third month following the month of sale."],schedule_matrix:{months:d.months,rows:d.rows.map(r=>({source_month:r.source_month,collections:r.collections,shaded_months:r.shaded_months,write_off:r.write_off,write_off_shaded:r.write_off_shaded})),learner_instructions:["Complete the missing credit sales and collection amounts.","Calculate the settlement discount and cash received.","Calculate the monthly totals and the grand totals.","Only amounts supplied in the question are pre-entered in the schedule."]},target_marks:20};
+ return{
+  assessment_title:currentActivity.activity_name,
+  description:currentActivity.description,
+  instructions:[
+   "Answer the questions set out below.",
+   "Show all calculations where required.",
+   "All amounts are in South African rand (R).",
+   "Round off to TWO decimal places where necessary.",
+   "Use the information provided to complete the Debtors Collection Schedule."
+  ],
+  financial_information:{
+   months:d.monthlyInputs.map(m=>({
+    month:m.month,total_sales:m.total_sales,
+    cash_sales_percentage:m.cash_sales_percentage,
+    credit_sales_percentage:m.credit_sales_percentage
+   }))
+  },
+  selected_components:d.components.map(c=>({
+   code:c.code,name:c.name,description:c.description,
+   category:c.category,marks:c.selected_marks
+  })),
+  schedule_matrix:{
+   months:d.months,
+   rows:d.rows.map(r=>({
+    source_month:r.source_month,
+    credit_sales:r.credit_sales,
+    collections:r.collections,
+    shaded_months:r.shaded_months
+   })),
+   instructions:[
+    "Complete the selected schedule cells.",
+    "Calculate the required collections and adjustments.",
+    "Complete the relevant totals where required."
+   ]
+  },
+  target_marks:d.targetMarks,
+  selected_component_marks:d.selectedMarks
+ };
 }
 function buildMarkingGuideline(d){
- const salesAnswers=[],currentAnswers=[],followingAnswers=[];
- d.calculations.sales.forEach(x=>{salesAnswers.push({month:x.month,formula:x.cash_formula,answer:"Cash sales: "+money(x.cash_sales),marks:1,explanation:"Calculate total sales multiplied by the cash sales percentage."},{month:x.month,formula:x.credit_formula,answer:"Credit sales: "+money(x.credit_sales),marks:1,explanation:"Calculate total sales multiplied by the credit sales percentage."})});
- d.calculations.current.forEach(x=>{currentAnswers.push({month:x.source_month+" – current-month collection",formula:x.formula,answer:"Gross collection: "+money(x.gross_collection),marks:1,explanation:"Calculate 45% of credit sales.",stored_steps:x.stored_steps},{month:x.source_month+" – settlement discount",formula:x.discount_formula,answer:"Discount: "+money(x.discount)+"; cash received: "+money(x.cash_received),marks:1,explanation:"Deduct the 5% settlement discount from the gross collection.",final_formula:x.final_formula,stored_steps:x.stored_steps})});
- d.calculations.following.forEach(x=>followingAnswers.push({month:x.source_month+" – following-month collection",formula:x.formula,answer:"Collection: "+money(x.collection_amount),marks:2,explanation:"Calculate 35% of the credit sales for the source month.",stored_steps:x.stored_steps}));
- return{instructions:["Award marks only for correct calculations and appropriate workings.","Accept equivalent correct methods.","Apply consequential marking where appropriate.","Allow for minor rounding differences where the method is correct.","The total assessment is 20 marks."],calculation_answers:{sales:salesAnswers,current:currentAnswers,following:followingAnswers},transfer_answers:{transfers:d.transferAnswers,instruction:"Award 1 mark for correctly transferring the three supplied credit sales figures into the schedule."},schedule_totals:{row_totals:d.rowTotals,monthly_totals:d.monthlyTotals,grand_totals:d.grandTotals,total_write_offs:d.totalWriteOffs},marking_allocation:[{code:"DCS006",description:"Cash sales and credit sales calculations",marks:6},{code:"DCS014",description:"Current-month collections and settlement discounts",marks:6},{code:"DCS017",description:"Following-month collections",marks:6},{code:"DCS010",description:"Transfer credit sales",marks:1},{code:"DCS025",description:"Schedule totals",marks:1}],total_marks:20};
+ const componentAnswers=d.components.map(c=>({
+  code:c.code,
+  name:c.name,
+  description:c.description,
+  category:c.category,
+  component_type:c.component_type,
+  marks:c.selected_marks,
+  selected_settings:c.selected_settings
+ }));
+ return{
+  assessment_title:currentActivity.activity_name,
+  instructions:[
+   "Award marks according to the selected assessment components.",
+   "Accept equivalent correct methods where appropriate.",
+   "Apply consequential marking where appropriate.",
+   "Allow for minor rounding differences where the method is correct."
+  ],
+  selected_component_answers:componentAnswers,
+  monthly_sales_calculations:d.monthlyInputs.map(m=>({
+   month:m.month,
+   total_sales:m.total_sales,
+   cash_sales_percentage:m.cash_sales_percentage,
+   credit_sales_percentage:m.credit_sales_percentage,
+   cash_sales:m.cash_sales,
+   credit_sales:m.credit_sales,
+   cash_sales_formula:`${m.total_sales} × ${m.cash_sales_percentage}%`,
+   credit_sales_formula:`${m.total_sales} × ${m.credit_sales_percentage}%`
+  })),
+  schedule_answers:{
+   rows:d.rowTotals,
+   monthly_totals:d.monthlyTotals,
+   grand_totals:d.grandTotals,
+   write_offs:d.totalWriteOffs,
+   cells:d.cells
+  },
+  calculation_steps:d.steps,
+  total_marks:d.selectedMarks,
+  target_marks:d.targetMarks
+ };
 }
 
-async function checkAdministratorSession(){
- const {data,error}=await db.auth.getSession();if(error)throw error;
- if(!data.session)throw new Error("Your administrator session has expired. Sign in again.");
- if(!currentUser||data.session.user.id!==currentUser.id)throw new Error("Administrator verification failed. Sign in again.");
-}
-async function getExistingDocuments(){
- const {data,error}=await db.from("test_dcs_generated_documents").select("id,document_type,version_id").eq("activity_id",ACTIVITY_ID).eq("version_id",currentVersionId);
- if(error)throw error;return data||[];
-}
-async function refreshExistingDocumentStatus(){
- try{
-  const docs=await getExistingDocuments(),q=docs.some(d=>d.document_type==="question_paper"),g=docs.some(d=>d.document_type==="marking_guideline");
-  $("generateQuestionPaperButton").textContent=q?"Question Paper Already Generated":"Generate Question Paper";
-  $("generateMarkingGuidelineButton").textContent=g?"Marking Guideline Already Generated":"Generate Detailed Marking Guideline";
-  $("generateQuestionPaperButton").dataset.generated=String(q);$("generateMarkingGuidelineButton").dataset.generated=String(g);
-  $("generationStatus").textContent=q&&g?"Both documents have been generated and are stored in the Test Library.":q?"The question paper is stored. You can still generate the detailed marking guideline.":g?"The detailed marking guideline is stored. You can still generate the question paper.":"No documents have been generated for this version yet.";
-  updateGenerationButtons();
- }catch(err){$("generationStatus").textContent="Could not check existing documents: "+err.message}
-}
-async function callGenerationRpc(name,args){const {data,error}=await db.rpc(name,args);if(error)throw error;return data}
-
-/* Existing documents: do not rerun the first-document validation RPC. */
+/* -------------------------------------------------------
+   DOCUMENT GENERATION
+------------------------------------------------------- */
 async function prepareGeneration(){
  const existing=await getExistingDocuments();
- if(existing.some(d=>d.document_type===activeGenerationType))throw new Error("This document has already been generated for the selected version. Open it from the Test Library instead.");
+ if(existing.some(d=>d.document_type===activeGenerationType))
+  throw new Error("This document already exists. Open it from the Test Library.");
  if(existing.length===0){
-  const prepared=await callGenerationRpc("test_dcs_generation_prepare",{p_activity_id:ACTIVITY_ID,p_version_id:currentVersionId});
-  if(!prepared)throw new Error("The generation preparation function returned no response.");
-  if(prepared.validation?.success!==true)throw new Error("The database generation-readiness check did not pass: "+JSON.stringify(prepared.validation||{}));
-  if(prepared.can_generate!==true)throw new Error("The database did not authorise generation: "+JSON.stringify(prepared));
+  const prepared=await callGenerationRpc("test_dcs_generation_prepare",{
+   p_activity_id:currentActivityId,p_version_id:currentVersionId
+  });
+  if(!prepared)throw new Error("Generation preparation returned no response.");
+  if(prepared.validation?.success!==true)
+   throw new Error("Generation-readiness validation did not pass: "+JSON.stringify(prepared.validation||{}));
+  if(prepared.can_generate!==true)
+   throw new Error("The database did not authorise generation: "+JSON.stringify(prepared));
  }
- const authorised=await callGenerationRpc("test_dcs_generation_authorize",{p_activity_id:ACTIVITY_ID,p_version_id:currentVersionId});
- if(authorised!==true)throw new Error("The database did not authorise generation for this draft version.");
- const raw=await callGenerationRpc("test_dcs_generation_get_data",{p_activity_id:ACTIVITY_ID,p_version_id:currentVersionId});
+ const authorised=await callGenerationRpc("test_dcs_generation_authorize",{
+  p_activity_id:currentActivityId,p_version_id:currentVersionId
+ });
+ if(authorised!==true)throw new Error("The database did not authorise this version.");
+ const raw=await callGenerationRpc("test_dcs_generation_get_data",{
+  p_activity_id:currentActivityId,p_version_id:currentVersionId
+ });
  if(!raw)throw new Error("The database returned no generation data.");
  return raw;
 }
 async function createDocumentSection(id,n,type,title,content,marks){
- return await callGenerationRpc("test_dcs_add_document_section",{p_document_id:id,p_section_number:n,p_section_type:type,p_section_title:title,p_section_content:content,p_marks_allocated:marks});
+ return callGenerationRpc("test_dcs_add_document_section",{
+  p_document_id:id,
+  p_section_number:n,
+  p_section_type:type,
+  p_section_title:title,
+  p_section_content:content,
+  p_marks_allocated:marks
+ });
 }
-async function finishGeneratedDocument(id,content){return await callGenerationRpc("test_dcs_finish_document",{p_document_id:id,p_document_content:content})}
-
-async function generateQuestionPaper(){await generateDocument("question_paper")}
-async function generateMarkingGuideline(){await generateDocument("marking_guideline")}
+async function finishGeneratedDocument(id,content){
+ return callGenerationRpc("test_dcs_finish_document",{
+  p_document_id:id,p_document_content:content
+ });
+}
 async function generateDocument(documentType){
- if(!documentGenerationValidated){showMessage(documentType==="question_paper"?"questionPaperGenerationMessage":"markingGuidelineGenerationMessage","Validate document generation before proceeding.","warning");return}
+ if(!documentGenerationValidated)
+  throw new Error("Validate document generation first.");
  if(generationInProgress)return;
- const isQ=documentType==="question_paper",button=$(isQ?"generateQuestionPaperButton":"generateMarkingGuidelineButton"),messageId=isQ?"questionPaperGenerationMessage":"markingGuidelineGenerationMessage";
- if(button.dataset.generated==="true"){showMessage(messageId,"This document already exists. Open it from the Test Library.","warning");return}
- if(!confirm("Generate the "+(isQ?"Question Paper":"Detailed Marking Guideline")+"?\n\nAssessment: Mark Validation Test\nVersion: "+currentVersionNumber+"\n\nThe document will be saved in the Test Library."))return;
- generationInProgress=true;updateGenerationButtons();setBusy(button,true,"Generating document…");clearMessage(messageId);
+ const isQ=documentType==="question_paper";
+ const button=$(isQ?"generateQuestionPaperButton":"generateMarkingGuidelineButton");
+ const messageId=isQ?"questionPaperGenerationMessage":"markingGuidelineGenerationMessage";
+ if(button.dataset.generated==="true")
+  throw new Error("This document already exists. Open it from the Test Library.");
+ if(!confirm(`Generate the ${isQ?"Learner Question Paper":"Detailed Marking Guideline"} for ${currentActivity.activity_name}, Version ${currentVersionNumber}?`))return;
+
+ generationInProgress=true;
+ updateGenerationButtons();
+ setBusy(button,true,"Generating document…");
+ clearMessage(messageId);
  let documentId=null;
  try{
-  await checkAdministratorSession();activeGenerationType=documentType;
-  const raw=await prepareGeneration(),data=buildGenerationData(raw),questionContent=buildQuestionPaper(data),guidelineContent=buildMarkingGuideline(data);
-  const updated=await callGenerationRpc("test_dcs_update_version_content",{p_version_id:currentVersionId,p_question_content:questionContent,p_answer_content:guidelineContent});
-  if(updated!==true)throw new Error("The assessment version content could not be saved.");
-  const title=isQ?"Debtors Collection Schedule – Question Paper":"Debtors Collection Schedule – Detailed Marking Guideline";
-  documentId=await callGenerationRpc("test_dcs_create_document_header",{p_activity_id:ACTIVITY_ID,p_version_id:currentVersionId,p_document_type:documentType,p_document_title:title});
+  await checkAdministratorSession();
+  activeGenerationType=documentType;
+  const raw=await prepareGeneration();
+  const data=buildGenerationData(raw);
+  const questionContent=buildQuestionPaper(data);
+  const guidelineContent=buildMarkingGuideline(data);
+  const updated=await callGenerationRpc("test_dcs_update_version_content",{
+   p_version_id:currentVersionId,
+   p_question_content:questionContent,
+   p_answer_content:guidelineContent
+  });
+  if(updated!==true)throw new Error("The version content could not be saved.");
+  const title=isQ?
+   currentActivity.activity_name+" – Question Paper":
+   currentActivity.activity_name+" – Detailed Marking Guideline";
+  documentId=await callGenerationRpc("test_dcs_create_document_header",{
+   p_activity_id:currentActivityId,
+   p_version_id:currentVersionId,
+   p_document_type:documentType,
+   p_document_title:title
+  });
   if(!documentId)throw new Error("The database did not return a document ID.");
-  if(isQ){
-   await createDocumentSection(documentId,1,"instructions","Instructions to learners",{instructions:questionContent.instructions,collection_description:questionContent.collection_description,collection_rules:questionContent.collection_rules},0);
-   await createDocumentSection(documentId,2,"sales_information","Information",questionContent.sales_information,6);
-   await createDocumentSection(documentId,3,"schedule_matrix","Debtors Collection Schedule",questionContent.schedule_matrix,14);
-  }else{
-   await createDocumentSection(documentId,1,"marking_instructions","Marking instructions",{instructions:guidelineContent.instructions},0);
-   await createDocumentSection(documentId,2,"calculation_answers","Detailed calculation answers",guidelineContent.calculation_answers,18);
-   await createDocumentSection(documentId,3,"transfer_answers","Transfer of credit sales",guidelineContent.transfer_answers,1);
-   await createDocumentSection(documentId,4,"schedule_totals","Schedule totals",guidelineContent.schedule_totals,1);
-  }
-  const finished=await finishGeneratedDocument(documentId,{document_type:documentType,assessment_id:ACTIVITY_ID,version_id:currentVersionId,content:isQ?questionContent:guidelineContent});
-  if(finished!==true)throw new Error("The document sections were saved, but the document could not be finalised.");
-  showMessage(messageId,(isQ?"Question Paper":"Detailed Marking Guideline")+" generated successfully.\nDocument ID: "+documentId+"\nThe document is now stored in the Test Library.","info");
-  await loadLibrary();await loadDashboard();await refreshExistingDocumentStatus();
- }catch(err){
-  const partial=documentId?"\n\nA document header was already created. Document ID: "+documentId+"\nPlease do not retry immediately. Check the Test Library first.":"";
-  showMessage(messageId,"Document generation failed: "+(err.message||String(err))+partial,"error");await refreshExistingDocumentStatus();
- }finally{generationInProgress=false;setBusy(button,false);updateGenerationButtons()}
-}
-$("generateQuestionPaperButton").addEventListener("click",generateQuestionPaper);
-$("generateMarkingGuidelineButton").addEventListener("click",generateMarkingGuideline);
 
+  if(isQ){
+   await createDocumentSection(documentId,1,"instructions","Instructions",{
+    instructions:questionContent.instructions
+   },0);
+   await createDocumentSection(documentId,2,"sales_information","Financial information",{
+    months:questionContent.financial_information.months,
+    learner_calculations:questionContent.selected_components
+   },0);
+   await createDocumentSection(documentId,3,"schedule_matrix","Debtors Collection Schedule",
+    questionContent.schedule_matrix,data.selectedMarks);
+  }else{
+   await createDocumentSection(documentId,1,"marking_instructions","Marking instructions",{
+    instructions:guidelineContent.instructions
+   },0);
+   await createDocumentSection(documentId,2,"calculation_answers","Component answers",{
+    components:guidelineContent.selected_component_answers,
+    monthly_sales_calculations:guidelineContent.monthly_sales_calculations,
+    calculation_steps:guidelineContent.calculation_steps
+   },data.selectedMarks);
+   await createDocumentSection(documentId,3,"schedule_totals","Schedule totals",
+    guidelineContent.schedule_answers,0);
+  }
+
+  const finished=await finishGeneratedDocument(documentId,{
+   document_type:documentType,
+   assessment_id:currentActivityId,
+   version_id:currentVersionId,
+   content:isQ?questionContent:guidelineContent
+  });
+  if(finished!==true)throw new Error("The document was saved but could not be finalised.");
+  showMessage(messageId,
+   `${isQ?"Question Paper":"Detailed Marking Guideline"} generated successfully.\nDocument ID: ${documentId}`,
+   "info");
+  await loadLibrary();
+  await loadDashboard();
+  await refreshExistingDocumentStatus();
+ }catch(err){
+  const partial=documentId?
+   `\n\nA document header was already created. Document ID: ${documentId}. Check the Test Library before retrying.`:"";
+  showMessage(messageId,"Document generation failed: "+err.message+partial,"error");
+  await refreshExistingDocumentStatus();
+ }finally{
+  generationInProgress=false;
+  setBusy(button,false);
+  updateGenerationButtons();
+ }
+}
+$("generateQuestionPaperButton").addEventListener("click",async()=>{
+ try{await generateDocument("question_paper")}
+ catch(err){showMessage("questionPaperGenerationMessage",err.message,"error")}
+});
+$("generateMarkingGuidelineButton").addEventListener("click",async()=>{
+ try{await generateDocument("marking_guideline")}
+ catch(err){showMessage("markingGuidelineGenerationMessage",err.message,"error")}
+});
+
+/* -------------------------------------------------------
+   TEST LIBRARY
+------------------------------------------------------- */
 async function loadLibrary(){
- const host=$("libraryContent");host.textContent="Loading library…";
- const {data:versions,error}=await db.from("test_dcs_activity_versions").select("id,activity_id,version_number,version_type,total_marks,is_approved,created_at").order("created_at",{ascending:false});
+ const host=$("libraryContent");
+ if(!host)return;
+ host.textContent="Loading library…";
+ const {data:versions,error}=await db.from("test_dcs_activity_versions")
+  .select("id,activity_id,version_number,version_type,total_marks,is_approved,created_at")
+  .order("created_at",{ascending:false});
  if(error){host.textContent="Unable to load versions: "+error.message;return}
- if(!versions?.length){host.textContent="No saved assessment versions found.";$("guidelineContent").textContent="No marking guidelines found.";return}
- const {data:docs,error:de}=await db.from("test_dcs_generated_documents").select("id,activity_id,version_id,document_type,document_title,document_format,is_final").order("created_at");
+ const {data:docs,error:de}=await db.from("test_dcs_generated_documents")
+  .select("id,activity_id,version_id,document_type,document_title,document_format,is_final,created_at")
+  .order("created_at",{ascending:false});
  if(de){host.textContent="Unable to load documents: "+de.message;return}
- host.innerHTML=versions.map(v=>`<div class="doc-section"><div class="row"><h3>Version ${v.version_number}</h3><span class="pill">${v.is_approved?"Approved":"Draft"}</span></div><p>${v.total_marks} marks · ${escapeHtml(v.version_type)}</p><p class="small">Created: ${escapeHtml(v.created_at||"")}</p><div class="actions">${docs.filter(d=>d.version_id===v.id).map(d=>`<button class="secondary" data-doc="${d.id}">${d.document_type==="question_paper"?"View Question Paper":"View Marking Guideline"}</button>`).join("")}</div></div>`).join("");
- host.querySelectorAll("[data-doc]").forEach(b=>b.addEventListener("click",()=>renderDocument(b.dataset.doc)));
- await loadGuidelines(docs);await refreshExistingDocumentStatus();
+ if(!versions?.length){
+  host.textContent="No saved assessment versions found.";
+  $("guidelineContent").textContent="No marking guidelines found.";
+  return;
+ }
+ const activitiesResult=await db.from("test_dcs_activities")
+  .select("id,activity_name");
+ if(activitiesResult.error){host.textContent=activitiesResult.error.message;return}
+ const activityNames=new Map((activitiesResult.data||[]).map(a=>[a.id,a.activity_name]));
+ host.innerHTML=versions.map(v=>{
+  const related=(docs||[]).filter(d=>d.version_id===v.id);
+  return `<div class="doc-section">
+   <div class="row"><h3>${escapeHtml(activityNames.get(v.activity_id)||"Assessment")} – Version ${v.version_number}</h3>
+   <span class="pill">${v.is_approved?"Approved":"Draft"}</span></div>
+   <p>${Number(v.total_marks||0)} marks · ${escapeHtml(v.version_type)}</p>
+   <p class="small">Created: ${escapeHtml(v.created_at||"")}</p>
+   <div class="actions">${related.map(d=>`<button class="secondary" data-doc="${d.id}">${d.document_type==="question_paper"?"View Question Paper":"View Marking Guideline"}</button>`).join("")||'<span class="small muted">No documents generated yet.</span>'}</div>
+   <button class="secondary" data-select-version="${v.id}" data-activity="${v.activity_id}" data-number="${v.version_number}">Select this version</button>
+  </div>`;
+ }).join("");
+ host.querySelectorAll("[data-doc]").forEach(b=>{
+  b.addEventListener("click",()=>renderDocument(b.dataset.doc));
+ });
+ host.querySelectorAll("[data-select-version]").forEach(b=>{
+  b.addEventListener("click",async()=>{
+   try{
+    $("assessmentSelect").value=b.dataset.activity;
+    await selectAssessment(b.dataset.activity);
+    currentVersionId=b.dataset.selectVersion;
+    currentVersionNumber=Number(b.dataset.number);
+    $("settingsVersion").textContent=currentVersionId;
+    $("versionInfo").innerHTML=`Selected version ${currentVersionNumber}<p class="small">${escapeHtml(currentVersionId)}</p>`;
+    await refreshExistingDocumentStatus();
+    showPage("generator");
+   }catch(err){showMessage("libraryMessage",err.message,"error")}
+  });
+ });
+ await loadGuidelines(docs||[],activityNames);
+ await refreshExistingDocumentStatus();
 }
-async function loadGuidelines(docs){
+async function loadGuidelines(docs,activityNames){
  const list=docs.filter(d=>d.document_type==="marking_guideline");
- $("guidelineContent").innerHTML=list.length?list.map(d=>`<div class="doc-section"><strong>${escapeHtml(d.document_title)}</strong><p>Version-linked document · ${d.is_final?"Final":"Draft"}</p><button class="secondary" data-guideline="${d.id}">Open marking guideline</button></div>`).join(""):"No marking guidelines found.";
- $("guidelineContent").querySelectorAll("[data-guideline]").forEach(b=>b.addEventListener("click",()=>renderDocument(b.dataset.guideline)));
+ $("guidelineContent").innerHTML=list.length?list.map(d=>`
+ <div class="doc-section">
+ <strong>${escapeHtml(d.document_title)}</strong>
+ <p class="small">${escapeHtml(activityNames.get(d.activity_id)||"Assessment")} · ${d.is_final?"Final":"Draft"}</p>
+ <button class="secondary" data-guideline="${d.id}">Open marking guideline</button>
+ </div>`).join(""):"No marking guidelines found.";
+ $("guidelineContent").querySelectorAll("[data-guideline]").forEach(b=>{
+  b.addEventListener("click",()=>renderDocument(b.dataset.guideline));
+ });
 }
+
+/* -------------------------------------------------------
+   DOCUMENT VIEWER
+------------------------------------------------------- */
 async function renderDocument(docId){
- const {data:doc,error}=await db.from("test_dcs_generated_documents").select("id,document_type,document_title,version_id").eq("id",docId).single();
+ const {data:doc,error}=await db.from("test_dcs_generated_documents")
+  .select("id,document_type,document_title,version_id")
+  .eq("id",docId).single();
  if(error){alert("Could not open document: "+error.message);return}
- const {data:sections,error:se}=await db.from("test_dcs_document_sections").select("section_number,section_type,section_title,section_content,marks_allocated").eq("document_id",docId).order("section_number");
+ const {data:sections,error:se}=await db.from("test_dcs_document_sections")
+  .select("section_number,section_type,section_title,section_content,marks_allocated")
+  .eq("document_id",docId).order("section_number");
  if(se){alert("Could not load document sections: "+se.message);return}
- const w=window.open("","_blank");if(!w){alert("Allow pop-ups to view this document.");return}
+ const w=window.open("","_blank");
+ if(!w){alert("Allow pop-ups to view this document.");return}
  const body=sections.map(s=>renderSection(s,doc.document_type)).join("");
- w.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escapeHtml(doc.document_title)}</title><style>body{font-family:Arial,sans-serif;color:#202820;max-width:1000px;margin:30px auto;padding:20px;line-height:1.5}h1,h2,h3,h4{color:#123b2b}section{border-bottom:1px solid #ddd;padding:15px 0}table{border-collapse:collapse;width:100%;min-width:600px}td,th{border:1px solid #bbb;padding:8px;text-align:left}th{background:#edf5ef}.table-wrap{overflow-x:auto}.blank{background:#f1f3f2;min-width:90px;height:28px}.marks{font-weight:bold}.formula{font-family:Arial,sans-serif;background:#f5f8f6;padding:8px}@media print{body{margin:0;padding:12px;max-width:none}section{break-inside:avoid}h1,h2,h3{break-after:avoid}}</style></head><body><h1>${escapeHtml(doc.document_title)}</h1><p>PowerPlay Accounting Assessment</p>${body}<p><button onclick="window.print()">Print / Save as PDF</button></p></body></html>`);
+ w.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+ <title>${escapeHtml(doc.document_title)}</title>
+ <style>
+ body{font-family:Arial,sans-serif;color:#202820;max-width:1100px;margin:30px auto;padding:20px;line-height:1.5}
+ h1,h2,h3,h4{color:#123b2b}
+ section{border-bottom:1px solid #ddd;padding:15px 0}
+ table{border-collapse:collapse;width:100%;min-width:600px}
+ td,th{border:1px solid #bbb;padding:8px;text-align:left}
+ th{background:#edf5ef}
+ .table-wrap{overflow-x:auto}
+ .marks{font-weight:bold}
+ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8f6;padding:10px}
+ button{padding:10px;background:#176b45;color:white;border:0;border-radius:6px}
+ @media print{body{margin:0;padding:12px;max-width:none}section{break-inside:avoid}}
+ </style></head><body>
+ <h1>${escapeHtml(doc.document_title)}</h1>
+ <p>PowerPlay Accounting Assessment</p>${body}
+ <p><button onclick="window.print()">Print / Save as PDF</button></p>
+ </body></html>`);
  w.document.close();
 }
+function list(items){
+ return items?.length?`<ul>${items.map(x=>`<li>${escapeHtml(typeof x==="string"?x:JSON.stringify(x))}</li>`).join("")}</ul>`:"";
+}
 function renderSection(s,type){
- const c=s.section_content||{};let out=`<section><h2>${escapeHtml(s.section_title||"Section "+s.section_number)}</h2>`;
- if(type==="question_paper"&&s.section_type==="instructions"){out+=list(c.instructions);out+=`<p>${escapeHtml(c.collection_description||"")}</p>`;out+=list(c.collection_rules||[])}
- else if(s.section_type==="sales_information"){out+=`<table><thead><tr><th>Month</th><th>Total sales</th><th>Cash sales %</th><th>Credit sales %</th></tr></thead><tbody>${(c.months||[]).map(m=>`<tr><td>${escapeHtml(m.month)}</td><td>${money(m.total_sales)}</td><td>${percentage(m.cash_sales_percentage)}</td><td>${percentage(m.credit_sales_percentage)}</td></tr>`).join("")}</tbody></table>`;out+=list(c.learner_calculations||[])}
- else if(s.section_type==="schedule_matrix"){out+=list(c.learner_instructions||[]);out+=renderScheduleDocument(c)}
- else if(s.section_type==="marking_instructions")out+=list(c.instructions||[]);
- else if(s.section_type==="calculation_answers")out+=renderCalculations(c);
- else if(s.section_type==="transfer_answers")out+=renderTransfers(c);
- else if(s.section_type==="schedule_totals")out+=renderTotals(c);
- else out+=`<pre>${escapeHtml(JSON.stringify(c,null,2))}</pre>`;
+ const c=s.section_content||{};
+ let out=`<section><h2>${escapeHtml(s.section_title||"Section "+s.section_number)}</h2>`;
+ if(s.section_type==="instructions"||s.section_type==="marking_instructions"){
+  out+=list(c.instructions||[]);
+ }else if(s.section_type==="sales_information"){
+  const months=c.months||[];
+  out+=`<div class="table-wrap"><table><thead><tr><th>Month</th><th>Total sales</th><th>Cash sales %</th><th>Credit sales %</th></tr></thead><tbody>
+  ${months.map(m=>`<tr><td>${escapeHtml(m.month)}</td><td>${money(m.total_sales)}</td><td>${percentage(m.cash_sales_percentage)}</td><td>${percentage(m.credit_sales_percentage)}</td></tr>`).join("")}
+  </tbody></table></div>`;
+  if(c.learner_calculations)out+=list(c.learner_calculations);
+ }else if(s.section_type==="schedule_matrix"){
+  out+=list(c.instructions||[]);
+  out+=renderScheduleDocument(c);
+ }else if(s.section_type==="calculation_answers"){
+  out+=renderGenericObject(c);
+ }else if(s.section_type==="schedule_totals"){
+  out+=renderGenericObject(c);
+ }else{
+  out+=renderGenericObject(c);
+ }
  if(s.marks_allocated)out+=`<p class="marks"><strong>${s.marks_allocated} marks</strong></p>`;
  return out+"</section>";
 }
-function list(items){return items?.length?`<ul>${items.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul>`:""}
+function renderGenericObject(obj){
+ if(obj===null||obj===undefined)return "";
+ if(Array.isArray(obj)){
+  return `<div>${obj.map(x=>renderGenericObject(x)).join("")}</div>`;
+ }
+ if(typeof obj==="object"){
+  let out="";
+  Object.entries(obj).forEach(([key,value])=>{
+   out+=`<div style="margin:9px 0"><strong>${escapeHtml(key.replace(/_/g," "))}</strong>`;
+   if(typeof value==="number"&&/amount|sales|collection|discount|cash|total|write.off/i.test(key)){
+    out+=`<p>${money(value)}</p>`;
+   }else if(typeof value==="object"){
+    out+=renderGenericObject(value);
+   }else{
+    out+=`<p>${escapeHtml(value)}</p>`;
+   }
+   out+="</div>";
+  });
+  return out;
+ }
+ return `<p>${escapeHtml(obj)}</p>`;
+}
 function renderScheduleDocument(c){
  const months=c.months||[];
- return`<div class="table-wrap"><table><thead><tr><th>Source month</th><th>Credit sales</th>${months.map(m=>`<th>${escapeHtml(m)}</th>`).join("")}<th>Write-off</th><th>Row total</th></tr></thead><tbody>${(c.rows||[]).map(r=>`<tr><td>${escapeHtml(r.source_month)}</td><td class="blank"></td>${months.map(m=>{const v=(r.collections||{})[m],sh=(r.shaded_months||{})[m]===true,visible=v!==null&&v!==undefined;return`<td class="${visible?(sh?"blank":""):"blank"}">${visible?money(v):""}</td>`}).join("")}<td class="${r.write_off!==null&&r.write_off!==undefined?(r.write_off_shaded?"blank":""):"blank"}">${r.write_off!==null&&r.write_off!==undefined?money(r.write_off):""}</td><td class="blank"></td></tr>`).join("")}</tbody><tfoot><tr><th>Monthly totals</th><td></td>${months.map(()=>`<td class="blank"></td>`).join("")}<td></td><td class="blank"></td></tr><tr><th colspan="${months.length+4}">Grand total</th><td class="blank"></td></tr></tfoot></table></div>`;
-}
-function renderCalculations(c){
- let out="";
- function group(title,items){if(!items?.length)return;out+=`<h3>${escapeHtml(title)}</h3>`;items.forEach(x=>{out+=`<div class="doc-section"><strong>${escapeHtml(x.month||"Calculation")}</strong><p class="formula">${escapeHtml(x.formula||"")}</p><p>${escapeHtml(x.answer||"")}</p>${x.explanation?`<p>${escapeHtml(x.explanation)}</p>`:""}${x.final_formula?`<p class="formula">Cash received: ${escapeHtml(x.final_formula)}</p>`:""}<small>${escapeHtml(x.marks||0)} mark(s)</small></div>`})}
- group("A. Cash and credit sales calculations",c.sales||[]);group("B. Current-month collections",c.current||[]);group("C. Following-month collections",c.following||[]);return out;
-}
-function renderTransfers(c){return`<table><thead><tr><th>Source month</th><th>Credit sales</th></tr></thead><tbody>${(c.transfers||[]).map(x=>`<tr><td>${escapeHtml(x.source_month)}</td><td>${money(x.credit_sales)}</td></tr>`).join("")}</tbody></table><p>${escapeHtml(c.instruction||"")}</p>`}
-function renderTotals(c){
- let out=`<h3>Row totals</h3><table><tr><th>Source month</th><th>Gross collections</th><th>Discount</th><th>Cash received</th></tr>`;
- out+=(c.row_totals||[]).map(x=>`<tr><td>${escapeHtml(x.source_month)}</td><td>${money(x.gross_collection)}</td><td>${money(x.discount)}</td><td>${money(x.cash_received)}</td></tr>`).join("");
- out+=`</table><h3>Monthly totals</h3><table><tr><th>Month</th><th>Gross</th><th>Discount</th><th>Cash received</th></tr>`;
- out+=(c.monthly_totals||[]).map(x=>`<tr><td>${escapeHtml(x.month)}</td><td>${money(x.gross_collection)}</td><td>${money(x.discount)}</td><td>${money(x.cash_received)}</td></tr>`).join("");
- const g=c.grand_totals||{};return out+`</table><h3>Grand totals</h3><p>Gross collections: ${money(g.gross_collections)}</p><p>Settlement discounts: ${money(g.settlement_discounts)}</p><p>Cash received: ${money(g.cash_received)}</p><p>Total write-offs: ${money(c.total_write_offs)}</p>`;
+ const rows=c.rows||[];
+ return `<div class="table-wrap"><table><thead><tr>
+ <th>Source month</th><th>Credit sales</th>${months.map(m=>`<th>${escapeHtml(m)}</th>`).join("")}
+ </tr></thead><tbody>${rows.map(r=>`<tr>
+ <td>${escapeHtml(r.source_month)}</td><td>${money(r.credit_sales)}</td>
+ ${months.map(m=>{
+  const value=(r.collections||{})[m];
+  const shaded=(r.shaded_months||{})[m]===true;
+  const visible=value!==null&&value!==undefined;
+  return `<td style="background:${shaded?"#e5e8e6":visible?"#fff":"#f1f3f2"}">${visible?money(value):""}</td>`;
+ }).join("")}
+ </tr>`).join("")}</tbody></table></div>`;
 }
 
+/* -------------------------------------------------------
+   NAVIGATION BUTTONS AND INITIALISATION
+------------------------------------------------------- */
+$("reloadCatalogueButton").addEventListener("click",async()=>{
+ try{
+  await Promise.all([loadComponents(),loadRules()]);
+  renderCatalogue();renderRules();renderComponentSelection();
+ }catch(err){alert("Could not refresh catalogue: "+err.message)}
+});
 async function initialise(){
- try{const {data,error}=await db.auth.getSession();if(error)throw error;if(data.session)await verifyAdmin(data.session.user);else showLogin()}
- catch(err){$("loginMessage").textContent=err.message||String(err);$("loginMessage").className="error";showLogin()}
+ try{
+  const {data,error}=await db.auth.getSession();
+  if(error)throw error;
+  if(data.session)await verifyAdmin(data.session.user);
+  else showLogin();
+ }catch(err){
+  $("loginMessage").textContent=err.message||String(err);
+  $("loginMessage").className="error";
+  showLogin();
+ }
 }
 initialise();
 </script>
